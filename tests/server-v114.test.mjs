@@ -44,8 +44,8 @@ async function tester({ config = {}, env: extra = {} } = {}) {
 
 // ── testers #1: a gateway's answer, or none, may have been billed ──
 const IMAGES = /^POST https:\/\/api\.openai\.com\/v1\/images\/generations$/;
-const FOX = { model: 'gpt-image-2.5-flare', prompt: 'a fox', n: 4, size: '1024x1024', quality: 'low' };
-const FOX_COST = imageCost({ model: 'openai:gpt-image-2.5-flare', n: 4, size: '1024x1024', quality: 'low', promptTokens: 2 });
+const FOX = { model: 'gpt-image-2.6-flare', prompt: 'a fox', n: 4, size: '1024x1024', quality: 'low' };
+const FOX_COST = imageCost({ model: 'openai:gpt-image-2.6-flare', n: 4, size: '1024x1024', quality: 'low', promptTokens: 2 });
 
 test('tester images: a gateway’s 502, 504 or 52x keeps the reservation, as the owner’s record keeps its quote; the provider’s own refusal is $0', async () => {
   for (const [status, kept] of [[502, true], [504, true], [520, true], [524, true], [530, true], [400, false], [401, false], [429, false], [500, false], [503, false]]) {
@@ -78,7 +78,7 @@ test('tester images: no answer at all (the fetch failed after the request went o
   assert.equal(spent(t.L, t.sub).spent, imageCost({ model: 'meta:muse-image-1.0', n: 2, size: '1024x1024' }));
 });
 
-const OMNI = 'gemini:gemini-omni-1.1-flash';
+const OMNI = 'gemini:gemini-omni-1.2-flash';
 const INTERACTIONS = /^POST https:\/\/generativelanguage\.googleapis\.com\/v1beta\/interactions$/;
 const clip = (seconds, margin = true) => veoCost({ model: OMNI, seconds, resolution: '720p', margin });
 
@@ -102,7 +102,7 @@ test('tester Omni start: a gateway’s answer keeps the reservation (Google may 
 
 // ── testers #2: an edit keeps the earlier clip's length ──
 const OMNI_B64 = Buffer.from(Uint8Array.from({ length: 3_000 }, (_, i) => i % 251)).toString('base64');
-const omniDone = (id, usage) => ({ id, status: 'completed', model: 'gemini-omni-1.1-flash', steps: [{ type: 'model_output', content: [{ type: 'video', mime_type: 'video/mp4', data: OMNI_B64 }] }], ...(usage ? { usage } : {}) });
+const omniDone = (id, usage) => ({ id, status: 'completed', model: 'gemini-omni-1.2-flash', steps: [{ type: 'model_output', content: [{ type: 'video', mime_type: 'video/mp4', data: OMNI_B64 }] }], ...(usage ? { usage } : {}) });
 // Google: every start gets the next id; every clip is finished, with a video and no usage report.
 function omniGoogle() {
   let n = 0;
@@ -118,7 +118,7 @@ test('tester Omni edit: held at the length of the clip it edits when that is lon
   const start = (body) => call('omni/start', post({ prompt: 'waves', ...body }));
   // → [the answer, what the start added to today's reservations]
   const held = async (body) => { const before = spent(L, sub).reserved, r = await start(body); return [r, spent(L, sub).reserved - before]; };
-  assert.deepEqual([clip(4), clip(6), clip(6, false)], [506_800, 760_200, 608_160]);
+  assert.deepEqual([clip(4), clip(6), clip(6, false)], [347_520, 521_280, 417_024]);
 
   let [r, amount] = await held({ seconds: 6 }); // v1_e1: a 6 s clip
   assert.equal(r.status, 200);
@@ -148,11 +148,11 @@ test('tester Omni edit: held at the length of the clip it edits when that is lon
   [r, amount] = await held({ seconds: 4, previous: 'v1_e1', task: 'extend' }); // v1_e7
   assert.equal(upstream.calls.at(-1).json.response_format.duration, '4s');
   assert.equal(amount, clip(4));
-  // a clip's row without a recorded price (none is written that way) counts as the longest tester clip: 8 s is over
-  // the $1.00 cap, so nothing is reserved or sent
+  // a clip's row without a recorded price (none is written that way) counts as the longest tester clip: 8 s at 1080p
+  // is over the $1.00 cap ($1.04 reserved, Omni 1.2 Flash), so nothing is reserved or sent
   L.ledger.addJob(sub, 'omni:v1_unpriced', 'omni');
   const sent = upstream.calls.length;
-  [r, amount] = await held({ seconds: 4, previous: 'v1_unpriced', task: 'edit' });
+  [r, amount] = await held({ seconds: 4, resolution: '1080p', previous: 'v1_unpriced', task: 'edit' });
   assert.equal(r.status, 402);
   assert.equal((await r.json()).scope, 'call');
   assert.deepEqual([amount, upstream.calls.length], [0, sent]);
@@ -420,11 +420,11 @@ test('the addendum describes Read aloud, dictation and tester video as the code 
   assert.doesNotMatch(a82, /gpt-4o-mini-transcribe|16,000-token|context window|chunking_strategy/);
   // video: Gemini Omni on its own routes; Veo's long-running routes are not described as allowed any more
   assert.deepEqual([...TESTER_VIDEO_MODELS], [OMNI]);
-  for (const words of ['Gemini Omni Flash (`gemini-omni-1.1-flash`)', '`POST /api/omni/start`', '`OMNI_JOB_TTL`', "the longer of that clip's length and the seconds the request names", "a gateway's 502, 504 or 52x keeps the reservation"])
+  for (const words of ['Gemini Omni Flash (`gemini-omni-1.2-flash`)', '`POST /api/omni/start`', '`OMNI_JOB_TTL`', "the longer of that clip's length and the seconds the request names", "a gateway's 502, 504 or 52x keeps the reservation"])
     assert.ok(a2.includes(words), `A2: ${words}`);
   assert.doesNotMatch(a2, /Veo is allowed|for the allow-listed `veo-\*` models/);
   assert.match(a7b, /tester video from Gemini Omni/);
-  assert.match(a7b, /`gemini:gemini-omni-1\.1-flash` is the only tester video model/);
+  assert.match(a7b, /`gemini:gemini-omni-1\.2-flash` is the only tester video model/);
   assert.doesNotMatch(a7b, /veo-3\.1-generate-preview/);
   assert.match(a3, /`LI_LIMIT`, key `sess:<network>`, 20 a minute/, 'the session-lookup limit is recorded with its key');
   assert.doesNotMatch(a3, /stay `v1beta` only/);

@@ -196,7 +196,7 @@ test('video chat: reserved from the clip length, settled from Gemini usageMetada
 test('Omni video: the job keeps its reservation until the status check sees it finish; reported usage settles it; no video is $0', () => {
   const L = setup();
   const sub = L.join();
-  const model = 'gemini:gemini-omni-1.1-flash';
+  const model = 'gemini:gemini-omni-1.1-flash'; // the Ledger's own arithmetic: any priced Omni entry
   const cost = veoCost({ model, seconds: 4, resolution: '720p' });
   assert.equal(cost, 506_800);
   const r = L.ledger.reserve(sub, cost);
@@ -234,8 +234,8 @@ test('the web-search fee is part of the reserve and of the settle', () => {
 test('images: up to four are reserved per image', () => {
   const L = setup();
   const sub = L.join();
-  const one = imageCost({ model: 'openai:gpt-image-2.5-flare', size: '1024x1024', quality: 'medium', promptTokens: 100 });
-  const four = imageCost({ model: 'openai:gpt-image-2.5-flare', size: '1024x1024', quality: 'medium', promptTokens: 100, n: 4 });
+  const one = imageCost({ model: 'openai:gpt-image-2.6-flare', size: '1024x1024', quality: 'medium', promptTokens: 100 });
+  const four = imageCost({ model: 'openai:gpt-image-2.6-flare', size: '1024x1024', quality: 'medium', promptTokens: 100, n: 4 });
   assert.ok(four > 3 * one && four <= 4 * one);
   assert.equal(L.ledger.reserve(sub, four).ok, true);
   assert.equal(imageCost({ model: 'gemini:gemini-nano-banana-2.1', size: '1K', n: 4 }), 4 * imageCost({ model: 'gemini:gemini-nano-banana-2.1', size: '1K' }));

@@ -439,23 +439,23 @@ test('OpenAI images: allow-listed models, n ≤ 4, explicit size and quality ≤
   const usage = { input_tokens: 40, input_tokens_details: { text_tokens: 20, image_tokens: 20 }, output_tokens: 439 };
   mockFetch([[/^POST https:\/\/api\.openai\.com\/v1\/images\/(generations|edits)$/, () => reply(200, { data: [{ b64_json: 'AAAA' }], usage })]]);
   const png = 'data:image/png;base64,iVBORw0KGgo=';
-  let r = await call('x/openai/images/edits', post({ model: 'gpt-image-2.5-sunburst', prompt: 'make it blue', n: 1, quality: 'high', output_format: 'jpeg', images: [{ image_url: png }], input_fidelity: 'high', moderation: 'low', stream: true, partial_images: 3 }));
+  let r = await call('x/openai/images/edits', post({ model: 'gpt-image-2.6-sunburst', prompt: 'make it blue', n: 1, quality: 'high', output_format: 'jpeg', images: [{ image_url: png }], input_fidelity: 'high', moderation: 'low', stream: true, partial_images: 3 }));
   assert.equal(r.status, 200);
-  assert.deepEqual(upstream.calls[0].json, { model: 'gpt-image-2.5-sunburst', prompt: 'make it blue', n: 1, size: '1024x1024', quality: 'medium', output_format: 'jpeg', images: [{ image_url: png }] }, 'input_fidelity is dropped: gpt-image-2.5-sunburst rejects it');
+  assert.deepEqual(upstream.calls[0].json, { model: 'gpt-image-2.6-sunburst', prompt: 'make it blue', n: 1, size: '1024x1024', quality: 'medium', output_format: 'jpeg', images: [{ image_url: png }] }, 'input_fidelity is dropped: gpt-image-2.6-sunburst rejects it');
   assert.deepEqual(await r.json(), { data: [{ b64_json: 'AAAA' }], usage });
-  const actual = imageActual({ model: 'openai:gpt-image-2.5-sunburst', usage });
+  const actual = imageActual({ model: 'openai:gpt-image-2.6-sunburst', usage });
   assert.deepEqual(spent(L, sub), { spent: actual, reserved: 0, limit: 1_000_000 });
   assert.equal(allowanceOf(r).dayLeft, 1_000_000 - actual, 'the header reflects the settled cost');
-  r = await call('x/openai/images/generations', post({ model: 'gpt-image-2.5-flare', prompt: 'a fox', n: 4, size: '1792x1008', quality: 'low' }));
+  r = await call('x/openai/images/generations', post({ model: 'gpt-image-2.6-flare', prompt: 'a fox', n: 4, size: '1792x1008', quality: 'low' }));
   assert.equal(r.status, 200);
   assert.equal(upstream.calls[1].json.n, 4);
   assert.equal(upstream.calls[1].json.size, '1792x1008');
-  for (const bad of [{ n: 5 }, { n: 0 }, { model: 'dall-e-3' }, { prompt: '' }, { model: 'gpt-image-2.5-flare', n: 1.5 }]) {
-    r = await call('x/openai/images/generations', post({ model: 'gpt-image-2.5-flare', prompt: 'a fox', ...bad }));
+  for (const bad of [{ n: 5 }, { n: 0 }, { model: 'dall-e-3' }, { prompt: '' }, { model: 'gpt-image-2.6-flare', n: 1.5 }]) {
+    r = await call('x/openai/images/generations', post({ model: 'gpt-image-2.6-flare', prompt: 'a fox', ...bad }));
     assert.ok([400, 403].includes(r.status), JSON.stringify(bad));
   }
   assert.equal(upstream.calls.length, 2);
-  assert.ok(imageCost({ model: 'openai:gpt-image-2.5-flare', size: '1792x1008', quality: 'low', n: 4 }) > 0);
+  assert.ok(imageCost({ model: 'openai:gpt-image-2.6-flare', size: '1792x1008', quality: 'low', n: 4 }) > 0);
 });
 
 test('Gemini images: tools and candidateCount > 1 refused; Nano Banana only; output capped; settled from usageMetadata', async () => {
@@ -516,9 +516,9 @@ test('Gemini image response without usageMetadata keeps the full reservation', a
 });
 
 // ── Gemini Omni video ──
-const OMNI = 'gemini:gemini-omni-1.1-flash';
+const OMNI = 'gemini:gemini-omni-1.2-flash';
 const OMNI_B64 = Buffer.from(Uint8Array.from({ length: 3_000 }, (_, i) => i % 251)).toString('base64'); // > 1 KB: cut out before parsing
-const omniDone = (id, usage) => ({ id, status: 'completed', model: 'gemini-omni-1.1-flash', object: 'interaction',
+const omniDone = (id, usage) => ({ id, status: 'completed', model: 'gemini-omni-1.2-flash', object: 'interaction',
   steps: [{ type: 'user_input', content: [{ type: 'text', text: 'waves' }] }, { type: 'thought', content: [{ type: 'thought', text: '…' }] },
     { type: 'model_output', content: [{ type: 'video', mime_type: 'video/mp4', data: OMNI_B64 }] }], usage });
 test('Omni: one clip ≤ $1.00 reserved (4/6/8 s, 720p/1080p); status, video and edits only for this tester’s own interactions', async () => {
@@ -530,11 +530,10 @@ test('Omni: one clip ≤ $1.00 reserved (4/6/8 s, 720p/1080p); status, video and
     [/^GET .*\/v1beta\/interactions\/v1_job1$/, () => reply(200, done ? omniDone('v1_job1', usage) : { id: 'v1_job1', status: 'in_progress' })],
   ]);
   const start = (body) => call('omni/start', post({ prompt: 'waves', ...body }));
-  let r = await start({ seconds: 8 });
+  // Omni 1.2 Flash (v147): every 720p length and 4-6 s at 1080p fit the cap; 8 s at 1080p reserves $1.0426.
+  let r = await start({ seconds: 8, resolution: '1080p' });
   assert.equal(r.status, 402);
-  assert.equal((await r.json()).scope, 'call', '8 s at 720p reserves $1.0136, over $1.00');
-  r = await start({ seconds: 4, resolution: '1080p' });
-  assert.equal(r.status, 402, '1080p 4 s reserves $1.0136 too');
+  assert.equal((await r.json()).scope, 'call', '8 s at 1080p reserves $1.0426, over $1.00');
   for (const body of [{ seconds: 10 }, { seconds: 3 }, { seconds: 6, resolution: '4k' }, { seconds: 4, aspect: '1:1' }, { prompt: '' }, { seconds: 4, image: 'https://example.com/a.png' }]) {
     r = await start(body);
     assert.equal(r.status, 400, JSON.stringify(body));
@@ -549,7 +548,7 @@ test('Omni: one clip ≤ $1.00 reserved (4/6/8 s, 720p/1080p); status, video and
   assert.equal(upstream.calls[0].url, `${GEMINI_BASE}/v1beta/interactions`);
   assert.equal(upstream.calls[0].headers.get('x-goog-api-key'), 'AQ.test-gemini-key-0123456789abcdef');
   assert.deepEqual(upstream.calls[0].json, {
-    model: 'gemini-omni-1.1-flash',
+    model: 'gemini-omni-1.2-flash',
     input: [{ type: 'image', data: 'iVBORw0KGgo=', mime_type: 'image/png' }, { type: 'text', text: 'waves' }],
     response_format: { type: 'video', aspect_ratio: '9:16', resolution: '720p', duration: '4s' },
     background: true, store: true,
@@ -577,7 +576,7 @@ test('Omni: one clip ≤ $1.00 reserved (4/6/8 s, 720p/1080p); status, video and
   // an edit of the tester's own clip: previous_interaction_id, no duration or aspect ratio
   r = await start({ seconds: 4, previous: 'v1_job1', task: 'edit', prompt: 'make it night' });
   assert.equal(r.status, 200);
-  assert.deepEqual(upstream.calls.at(-1).json, { model: 'gemini-omni-1.1-flash', input: 'make it night', response_format: { type: 'video', resolution: '720p' },
+  assert.deepEqual(upstream.calls.at(-1).json, { model: 'gemini-omni-1.2-flash', input: 'make it night', response_format: { type: 'video', resolution: '720p' },
     background: true, store: true, previous_interaction_id: 'v1_job1', generation_config: { video_config: { task: 'edit' } } });
 });
 
@@ -1224,7 +1223,7 @@ test('owner calls never touch the tester meter and keep their old shapes (web se
   await r.text();
   // the owner's stream asks for its usage (the cache readout), and nothing meters it
   assert.deepEqual(upstream.calls.at(-1).json, { model: 'gpt-6-luna', messages: [{ role: 'user', content: 'hi' }], stream: true, max_completion_tokens: 50_000, stream_options: { include_usage: true } }, 'usage asked for, no tester fields');
-  r = await owner('x/openai/images/generations', post({ model: 'gpt-image-2.5-flare', prompt: 'x', n: 9, quality: 'max' }));
+  r = await owner('x/openai/images/generations', post({ model: 'gpt-image-2.6-flare', prompt: 'x', n: 9, quality: 'max' }));
   assert.equal(r.status, 200);
   assert.equal((await new Response(upstream.calls.at(-1).body).json()).n, 9, 'the owner body passes through raw');
   // an image Atelier has no price for still goes out (no spending limits since v85), just unrecorded (src/spend.js)

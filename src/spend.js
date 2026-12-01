@@ -99,7 +99,7 @@ export function ownerSpend(env) {
 // ── image quotes for the /api/x/* passthrough (owner) ──
 const countOf = (v, max = 10) => { const n = v == null ? 1 : v; return Number.isInteger(n) && n >= 1 && n <= max ? n : null; };
 const promptTokens = (text) => Math.ceil(utf8(text) / 3);
-// GPT Image 2.5 with size 'auto' (or a custom size): priced as the largest output it makes (8.29 MP, 3840×2160).
+// GPT Image 2.6 (and 2.5 before v147) with size 'auto' (or a custom size): priced as the largest output it makes (8.29 MP, 3840×2160).
 const OPENAI_AUTO_SIZE = Object.freeze([3840, 2160]);
 const GEMINI_IMAGE = /^v1(?:beta)?\/models\/([\w.-]+):generateContent$/;
 

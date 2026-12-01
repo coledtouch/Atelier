@@ -8,33 +8,33 @@
 // double as a fallback chain if a model is retired (404/410). Any other ID can be typed in Settings.
 // Every relative import carries ?v=<sw.js VERSION number> (a cached old module never meets a new app.js): bump them all
 // with `node scripts/bump-version.mjs <n>`, and keep each import on one line.
-import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=146';
-import * as Sync from './sync.js?v=146';
-import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=146';
-import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=146';
-import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=146';
-import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, lookToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=146';
-import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=146';
-import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=146';
-import { initLookup } from './lookup.js?v=146';
-import { createRemix } from './remix-app.js?v=146';
-import { sendMode, looksLikeQuestion } from './remix.js?v=146';
-import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=146';
-import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=146';
-import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=146';
-import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=146';
-import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=146';
-import * as ClaudeImport from './claude-import.js?v=146';
-import { createFeedback } from './feedback.js?v=146';
-import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=146';
-import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=146';
-import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=146';
-import { renderAppErrors, loadAppErrors } from './app-errors.js?v=146';
-import { HUMANIZER } from './humanizer.js?v=146';
-import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=146';
-import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=146';
-import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=146';
-import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=146';
+import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=147';
+import * as Sync from './sync.js?v=147';
+import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=147';
+import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=147';
+import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=147';
+import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, lookToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=147';
+import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=147';
+import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=147';
+import { initLookup } from './lookup.js?v=147';
+import { createRemix } from './remix-app.js?v=147';
+import { sendMode, looksLikeQuestion } from './remix.js?v=147';
+import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=147';
+import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=147';
+import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=147';
+import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=147';
+import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=147';
+import * as ClaudeImport from './claude-import.js?v=147';
+import { createFeedback } from './feedback.js?v=147';
+import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=147';
+import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=147';
+import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=147';
+import { renderAppErrors, loadAppErrors } from './app-errors.js?v=147';
+import { HUMANIZER } from './humanizer.js?v=147';
+import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=147';
+import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=147';
+import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=147';
+import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=147';
 
 const PREMIUM_MODELS = {
   // Everyday answers: fast + cheap. Hard prompts escalate to `smart` automatically.
@@ -129,7 +129,7 @@ const PROVIDER_NAMES = { nvidia: 'NVIDIA', anthropic: 'Anthropic', openai: 'Open
 const ASPECTS = { '1:1': [1024, 1024], '4:5': [896, 1152], '3:2': [1216, 832], '16:9': [1344, 768], '9:16': [768, 1344] };
 const KLEIN_SIZES = { '1:1': [1024, 1024], '4:5': [944, 1104], '3:2': [1248, 832], '16:9': [1392, 752], '9:16': [752, 1392] };
 const IMAGE_MODELS = [
-  { id: 'openai:gpt-image-2.5-flare', editId: 'openai:gpt-image-2.5-sunburst', label: 'GPT Image 2.5', edit: true, run: (p, o, sig) => openaiImage(p, o, sig) },
+  { id: 'openai:gpt-image-2.6-flare', editId: 'openai:gpt-image-2.6-sunburst', label: 'GPT Image 2.6', edit: true, run: (p, o, sig) => openaiImage(p, o, sig) },
   { id: 'gemini:gemini-3-pro-image', label: 'Nano Banana Pro', edit: true, run: (p, o, sig) => geminiImage('gemini-3-pro-image', p, o, sig) },
   { id: 'gemini:gemini-nano-banana-2.1', label: 'Nano Banana 2.1 · fast', edit: true, run: (p, o, sig) => geminiImage('gemini-nano-banana-2.1', p, o, sig) },
   { id: 'meta:muse-image-1.0', label: 'Muse Image (Meta)', run: (p, o, sig) => metaImage(p, o, sig) },
@@ -1187,7 +1187,7 @@ function storageError(err) { console.error(err); toast('Couldn’t save your wor
 // This build (scripts/bump-version.mjs moves it with every ?v=). Every API call names it (x-atelier-build): the Worker
 // refuses a build below its floor on the routes that act on your accounts or synced data (src/worker.js
 // MIN_CLIENT_BUILD → 426 app_outdated, appOutdated below). Feedback reports it too.
-const APP_BUILD = '146';
+const APP_BUILD = '147';
 const SW_CHECK_MS = 3_600_000; // how often a long-open tab looks for a new version (when it comes back into view)
 function apiHeaders(extra = {}) {
   const h = { 'content-type': 'application/json', 'x-atelier-build': APP_BUILD, ...extra };
@@ -1632,7 +1632,7 @@ const OPENAI_SIZES = { '1:1': '1024x1024', '4:5': '1024x1280', '3:2': '1536x1024
 async function openaiImage(prompt, o, signal) {
   const edit = Boolean(o.image);
   // Testers: medium quality and always an explicit size, so the request can be priced (spec §6, addendum A7b).
-  const body = { model: edit ? 'gpt-image-2.5-sunburst' : 'gpt-image-2.5-flare', prompt, n: 1, quality: S.tester ? 'medium' : 'high', output_format: 'jpeg' };
+  const body = { model: edit ? 'gpt-image-2.6-sunburst' : 'gpt-image-2.6-flare', prompt, n: 1, quality: S.tester ? 'medium' : 'high', output_format: 'jpeg' };
   if (edit) Object.assign(body, { images: [{ image_url: o.image }] }, S.tester ? { size: OPENAI_SIZES[o.aspect] || '1024x1024' } : {});
   else body.size = OPENAI_SIZES[o.aspect] || '1024x1024';
   const j = await (await xfetch(`openai/images/${edit ? 'edits' : 'generations'}`, { body, signal })).json();

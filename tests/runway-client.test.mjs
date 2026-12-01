@@ -196,7 +196,7 @@ test('menu entries: runway:<model> ids, never Auto, and the meta line reads runw
   }
   assert.equal(RUNWAY_EDIT_MODEL.id, 'runway:aleph2');
   assert.equal(runwayModelOf('runway:seedance2'), null);
-  assert.equal(runwayModelOf('gemini:gemini-omni-1.1-flash'), null);
+  assert.equal(runwayModelOf('gemini:gemini-omni-1.2-flash'), null);
   assert.equal(runwayModelOf('runway:veo3.1'), 'veo3.1');
   assert.match(POWERED_BY, /href="https:\/\/runway\.com" target="_blank" rel="noopener">Powered by Runway</);
 });
