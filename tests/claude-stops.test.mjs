@@ -422,8 +422,8 @@ test('app (agent, Assist): once web search is withdrawn, earlier thinking goes b
 
 test('app: other providers keep their empty-answer rescue and length note (OpenAI, Gemini, DeepSeek, xAI)', async () => {
   // Code is user-facing: each model's own maximum, the nudge too; Grok has no documented maximum, so its caller's 6,000
-  const room = { 'openai:gpt-6.1-sol': 128000, 'gemini:gemini-3.1-pro-preview': 65536, 'deepseek:deepseek-v4-pro': 393216, 'xai:grok-4.7': 6000 };
-  for (const model of ['openai:gpt-6.1-sol', 'gemini:gemini-3.1-pro-preview', 'deepseek:deepseek-v4-pro', 'xai:grok-4.7']) {
+  const room = { 'openai:gpt-6-luna': 128000, 'gemini:gemini-3.1-pro-preview': 65536, 'deepseek:deepseek-v4-pro': 393216, 'xai:grok-4.7': 6000 };
+  for (const model of ['openai:gpt-6-luna', 'gemini:gemini-3.1-pro-preview', 'deepseek:deepseek-v4-pro', 'xai:grok-4.7']) {
     let n = 0;
     const other = () => (++n === 1 ? openaiSSE([{ delta: { reasoning_content: 'thinking…' } }, { finish: 'length' }])
       : openaiSSE([{ delta: { content: 'Answer.' } }, { finish: 'stop' }]));
@@ -458,7 +458,7 @@ test('app: Claude budgets — every user-facing role gets the model’s 128K at 
   const { vars } = rig();
   const room = (model, role, base, helper) => vars.roomFor(model, role, base, helper);
   const USER = ['ask', 'smart', 'reason', 'code', 'web', 'vision', 'watch', 'ideas', 'write', 'build', 'agent'];
-  for (const model of ['anthropic:claude-opus-5-5', 'anthropic:claude-sonnet-5-5', 'anthropic:claude-fable-5-1', 'anthropic:claude-haiku-5-5']) {
+  for (const model of ['anthropic:claude-opus-5-5', 'anthropic:claude-sonnet-5-5', 'anthropic:claude-fable-5-2', 'anthropic:claude-haiku-5-5']) {
     assert.deepEqual(USER.map((r) => room(model, r, 6000)), USER.map(() => 128000), model);
   }
   assert.equal(room('anthropic:claude-opus-5-5', 'build', 32000), 128000);
@@ -518,7 +518,7 @@ test('app: an answer declined partway stays on screen but is left out of later h
 });
 
 test('Worker: each listed Claude model goes out with up to its 128K (streamed, fallbacks as before); an unlisted id keeps the 64K cap', async () => {
-  assert.deepEqual(CLAUDE_MAX_OUTPUT, { 'claude-opus-5-5': 128000, 'claude-sonnet-5-5': 128000, 'claude-fable-5-1': 128000, 'claude-haiku-5-5': 128000 });
+  assert.deepEqual(CLAUDE_MAX_OUTPUT, { 'claude-opus-5-5': 128000, 'claude-sonnet-5-5': 128000, 'claude-fable-5-2': 128000, 'claude-haiku-5-5': 128000 });
   for (const model of Object.keys(CLAUDE_MAX_OUTPUT)) {
     const sent = anthropic(() => claudeSSE([T('ok')], 'end_turn', { model }));
     await (await chat({ model: `anthropic:${model}`, max_tokens: 128000 })).text();

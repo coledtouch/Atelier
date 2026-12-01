@@ -9,7 +9,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 // Models that accept the server-side refusal fallback ("default" routes by refusal category).
-const FALLBACK_MODELS = new Set(['claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5']);
+const FALLBACK_MODELS = new Set(['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5']);
 const EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 // LinkedIn testers may ask for up to "high" (addendum A3); max_tokens still bounds what a call can cost.
 const TESTER_EFFORT = { low: 'low', medium: 'medium', high: 'high', xhigh: 'high', max: 'high' };
@@ -92,7 +92,7 @@ function toClaudeMessages(messages) {
 // (the SDKs refuse a non-streaming request expected to run past 10 minutes); claudeChat always streams. A Claude id that
 // isn't listed (one typed in Settings) keeps the earlier 64K ceiling: its own maximum isn't known here, and a max_tokens
 // above a model's limit is rejected.
-export const CLAUDE_MAX_OUTPUT = Object.freeze({ 'claude-opus-5-5': 128_000, 'claude-sonnet-5-5': 128_000, 'claude-fable-5-1': 128_000, 'claude-haiku-5-5': 128_000 });
+export const CLAUDE_MAX_OUTPUT = Object.freeze({ 'claude-opus-5-5': 128_000, 'claude-sonnet-5-5': 128_000, 'claude-fable-5-2': 128_000, 'claude-haiku-5-5': 128_000 });
 export const CLAUDE_UNLISTED_MAX = 64_000;
 export const claudeMaxOutput = (model) => (Object.hasOwn(CLAUDE_MAX_OUTPUT, model) ? CLAUDE_MAX_OUTPUT[model] : CLAUDE_UNLISTED_MAX);
 
@@ -132,7 +132,7 @@ export const claudeMaxOutput = (model) => (Object.hasOwn(CLAUDE_MAX_OUTPUT, mode
 // review, money-photo-turn-1h-cache-writes-never-read). runWatch replays its frames, so it keeps them.
 // Minimum cacheable prompt per model (prompt-caching docs, read 2026-10-08); an id not listed: 1,024.
 const CACHE_MIN = Object.freeze({
-  'claude-fable-5-1': 512, 'claude-mythos-5-1': 512, 'claude-opus-5-5': 512, 'claude-sonnet-5-5': 512, 'claude-haiku-5-5': 512,
+  'claude-fable-5-2': 512, 'claude-fable-5-1': 512, 'claude-mythos-5-1': 512, 'claude-opus-5-5': 512, 'claude-sonnet-5-5': 512, 'claude-haiku-5-5': 512,
   'claude-opus-5': 512, 'claude-fable-5': 512, 'claude-mythos-5': 512,
   'claude-opus-4-8': 1024, 'claude-sonnet-5': 1024, 'claude-sonnet-4-6': 1024, 'claude-sonnet-4-5': 1024,
   'claude-opus-4-7': 2048, 'claude-opus-4-6': 4096, 'claude-opus-4-5': 4096, 'claude-haiku-4-5': 4096,

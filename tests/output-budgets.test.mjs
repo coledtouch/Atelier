@@ -31,8 +31,8 @@ const CATALOG = [...new Set([...Object.values(vars.PREMIUM_MODELS), ...Object.va
 
 // The documented maxima (provider docs, read 2026-10-08), and the models with none documented.
 const VERIFIED = {
-  'anthropic:claude-opus-5-5': 128000, 'anthropic:claude-sonnet-5-5': 128000, 'anthropic:claude-fable-5-1': 128000, 'anthropic:claude-haiku-5-5': 128000,
-  'openai:gpt-6-astra': 128000, 'openai:gpt-6-luna': 128000, 'openai:gpt-6.1-sol': 128000,
+  'anthropic:claude-opus-5-5': 128000, 'anthropic:claude-sonnet-5-5': 128000, 'anthropic:claude-fable-5-2': 128000, 'anthropic:claude-haiku-5-5': 128000,
+  'openai:gpt-6-luna': 128000,
   'gemini:gemini-3.8-flash': 65536, 'gemini:gemini-3.1-pro-preview': 65536, 'gemini:gemini-3.5-flash-lite': 65536,
   'zai:glm-5.3': 131072, 'zai:glm-5.3-flash': 131072, 'zai:glm-4.7-flash': 128000,
   'deepseek:deepseek-flash': 393216, 'deepseek:deepseek-v4-pro': 393216,
@@ -42,7 +42,8 @@ const VERIFIED = {
   'nvidia/nemotron-3-ultra-550b-a55b': 32768, 'poolside/laguna-xs-2.1': 16384, 'meta/llama-3.2-90b-vision-instruct': 8192,
   'nvidia/nemotron-3.5-lightning-30b-a3b': 32768, 'openai/gpt-oss-20b': 4096,
 };
-const UNVERIFIED = ['meta:muse-spark-1.3', 'xai:grok-4.7', 'xai:grok-build-0.1', 'xai:grok-4.3', 'z-ai/glm-5.3', 'z-ai/glm-5.3-flash', 'nvidia/nemotron-nano-3-30b-a3b'];
+// v146: GPT-6.2 Astra and Sol, Gemini 4 Argon and Hydrogen and Muse Ember 1.0 until their maximums are read from the docs.
+const UNVERIFIED = ['openai:gpt-6.2-astra', 'openai:gpt-6.2-sol', 'gemini:gemini-4-argon', 'gemini:gemini-4-hydrogen', 'meta:muse-ember-1.0', 'meta:muse-spark-1.3', 'xai:grok-4.7', 'xai:grok-build-0.1', 'xai:grok-4.3', 'z-ai/glm-5.3', 'z-ai/glm-5.3-flash', 'nvidia/nemotron-nano-3-30b-a3b'];
 const USER_ROLES = ['ask', 'smart', 'reason', 'code', 'web', 'vision', 'watch', 'ideas', 'write', 'build', 'agent'];
 
 test('every chat model in the catalogs has a decided budget: its documented maximum, or none documented (the caller’s figure)', () => {
@@ -118,8 +119,7 @@ test('each provider’s request carries the new maximum in its own field, and th
   const { env } = makeEnv({ testers: false });
   const cases = [
     // [model, upstream URL, field, value, extra checks]
-    ['openai:gpt-6.1-sol', /^POST https:\/\/api\.openai\.com\/v1\/chat\/completions$/, 'max_completion_tokens', 128000, (b) => { assert.equal('max_tokens' in b, false); assert.equal('temperature' in b, false); }],
-    ['openai:gpt-6-astra', /api\.openai\.com/, 'max_completion_tokens', 128000],
+    ['openai:gpt-6-luna', /^POST https:\/\/api\.openai\.com\/v1\/chat\/completions$/, 'max_completion_tokens', 128000, (b) => { assert.equal('max_tokens' in b, false); assert.equal('temperature' in b, false); }],
     ['meta:muse-spark-1.3', /^POST https:\/\/api\.meta\.ai\/v1\/chat\/completions$/, 'max_completion_tokens', 6000, (b) => assert.equal('max_tokens' in b, false)], // none documented: the caller's
     ['xai:grok-4.7', /^POST https:\/\/api\.x\.ai\/v1\/chat\/completions$/, 'max_completion_tokens', 6000, (b) => assert.equal('max_tokens' in b, false)], // none documented: the caller's
     ['gemini:gemini-3.1-pro-preview', /^POST https:\/\/generativelanguage\.googleapis\.com\/v1beta\/openai\/chat\/completions$/, 'max_tokens', 65536],
@@ -152,7 +152,7 @@ test('each provider’s request carries the new maximum in its own field, and th
 
 test('Claude: the Messages API request carries max_tokens 128000 for every listed model, streamed, at the role’s effort', async () => {
   const { env } = makeEnv({ testers: false });
-  for (const [model, role] of [['anthropic:claude-opus-5-5', 'code'], ['anthropic:claude-sonnet-5-5', 'agent'], ['anthropic:claude-fable-5-1', 'reason'], ['anthropic:claude-haiku-5-5', 'ask']]) {
+  for (const [model, role] of [['anthropic:claude-opus-5-5', 'code'], ['anthropic:claude-sonnet-5-5', 'agent'], ['anthropic:claude-fable-5-2', 'reason'], ['anthropic:claude-haiku-5-5', 'ask']]) {
     mockFetch([[/^POST https:\/\/api\.anthropic\.com\/v1\/messages/, () => CLAUDE_SSE()]]);
     const r = await owner(env, body(model, role));
     assert.equal(r.status, 200, model);
