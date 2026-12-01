@@ -78,3 +78,44 @@ test('Settings → Appearance offers exactly the themes and colors app.js knows'
   assert.match(APP, /\$\('#settings'\)\.addEventListener\('close', \(\) => \{ if \(previewing\) reader\.stop\(\); applyTheme\(\); \}\);/);
   assert.match(APP, /theme: 'auto', accent: '',/);
 });
+
+// ── v145: the owner's theme follows the account ──
+import { newerLook, lookToSeed, mergeProfile } from '../public/context.js';
+
+test('newerLook: the later choice wins outright; a missing or broken one never beats a real one', () => {
+  const phone = { theme: 'mainframe', accent: 'image', at: 200 }, laptop = { theme: 'neon', accent: '', at: 100 };
+  assert.deepEqual(newerLook(phone, laptop), phone);
+  assert.deepEqual(newerLook(laptop, phone), phone);
+  assert.deepEqual(newerLook(undefined, laptop), laptop);
+  assert.deepEqual(newerLook({ theme: 'amber', at: 'soon' }, laptop), laptop, 'no usable time: not a choice');
+  assert.equal(newerLook(null, [1]), null);
+  assert.deepEqual(newerLook({ theme: 42, accent: null, at: 5 }, null), { theme: 'auto', accent: '', at: 5 }, 'names that are not text read as the defaults');
+});
+
+test('mergeProfile carries the newer look in both directions, and a look alone counts as a change to send', () => {
+  const server = { bio: 'b', memory: [], appearance: { theme: 'neon', accent: '', at: 100 }, updatedAt: 50 };
+  const mine = { bio: 'b', appearance: { theme: 'mainframe', accent: 'image', at: 300 }, updatedAt: 40 };
+  const up = mergeProfile(server, mine, server, 1000);
+  assert.deepEqual(up.profile.appearance, mine.appearance);
+  assert.equal(up.changed, true, 'this device picked later: it goes up');
+  const down = mergeProfile(server, { bio: 'b', updatedAt: 40 }, server, 1000);
+  assert.deepEqual(down.profile.appearance, server.appearance);
+  assert.equal(down.changed, false, 'a device with no look takes the server’s and sends nothing');
+});
+
+test('lookToSeed: only a device with a real choice seeds, and only a profile that never held one', () => {
+  assert.deepEqual(lookToSeed(undefined, { theme: 'amber', accent: 'code' }, 7), { theme: 'amber', accent: 'code', at: 7 });
+  assert.deepEqual(lookToSeed(undefined, { theme: 'auto', accent: 'image' }, 7), { theme: 'auto', accent: 'image', at: 7 });
+  assert.equal(lookToSeed(undefined, { theme: 'auto', accent: '' }, 7), null, 'the defaults spread nothing');
+  assert.equal(lookToSeed({ theme: 'neon', accent: '', at: 1 }, { theme: 'amber' }, 7), null, 'the profile already holds one');
+});
+
+test('app.js: Save records an owner’s new look in the profile; a pull and another tab adopt it; testers stay local', () => {
+  assert.match(APP, /if \(s\.passcode && !S\.tester && `\$\{s\.theme\}\|\$\{s\.accent\}` !== lookWas\) \{ ME\.appearance = \{ theme: s\.theme, accent: s\.accent, at: Date\.now\(\) \}; saveMe\(\); \}/);
+  assert.match(APP, /\n {2}seedApprovals\(\);\n {2}seedLook\(\); adoptLook\(\);\n/, 'pullMe seeds, then adopts');
+  assert.match(APP, /ME = \{ \.\.\.ME_DEFAULT, \.\.\.next \};\n {2}if \(!\$\('#youDrawer'\)\.hidden\) renderYou\(\);\n {2}adoptLook\(\);\n\}\);/, 'another tab’s save');
+  const adopt = /\nfunction adoptLook\(\) \{\n([\s\S]*?)\n\}\n/.exec(APP)[1];
+  assert.match(adopt, /if \(!S\.settings\.passcode \|\| S\.tester\) return;/);
+  assert.match(adopt, /const theme = themeOf\(look\.theme\), accent = accentOf\(look\.accent\);/, 'names from the profile are checked before use');
+  assert.match(adopt, /if \(!\$\('#settings'\)\.open\) applyTheme\(\);/, 'a theme being tried in Settings is left alone');
+});
