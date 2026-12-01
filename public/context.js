@@ -1,7 +1,7 @@
 // Session context for chat turns: what earlier turns a model gets as text (history + compact notes for what it can't
 // see), which earlier attachment a text follow-up is about, and where that follow-up goes. Pure — no DOM, no app
 // state — so app.js and tests/context.test.mjs both import it.
-import { cleanName, fmtDur, framesPlan, videoParts } from './video.js?v=144';
+import { cleanName, fmtDur, framesPlan, videoParts } from './video.js?v=145';
 
 export const CHAT_KINDS = ['ask', 'code'];
 // Earlier turns replayed (chat answers and notes alike): every one while a thread has fewer than HISTORY_TURNS +
@@ -515,6 +515,28 @@ export const approvalsToSeed = (synced, local) => {
   return out;
 };
 
+// v145: the owner's theme and primary color follow the account too, in the profile as appearance: { theme, accent, at }.
+// It is one choice made at one moment, so whichever side picked last (the later `at`) wins outright; no base needed.
+// The names are checked again where they are applied (app.js themeOf/accentOf), so an unknown one reads as the default.
+const lookOf = (v) => {
+  const r = v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+  const at = Number(r?.at);
+  if (!r || !Number.isSafeInteger(at) || at <= 0) return null;
+  const name = (x) => (typeof x === 'string' ? x.slice(0, 24) : '');
+  return { theme: name(r.theme) || 'auto', accent: name(r.accent), at };
+};
+export const newerLook = (mine, theirs) => {
+  const m = lookOf(mine), t = lookOf(theirs);
+  return m && (!t || m.at > t.at) ? m : t;
+};
+// A device whose choice the profile has never held offers it once (only a choice: Auto with each mode's own color is
+// what every new device starts with, and would wipe nothing worth spreading).
+export const lookToSeed = (synced, settings, now = Date.now()) => {
+  if (lookOf(synced)) return null;
+  const theme = typeof settings?.theme === 'string' ? settings.theme : 'auto', accent = typeof settings?.accent === 'string' ? settings.accent : '';
+  return theme === 'auto' && !accent ? null : { theme, accent, at: now };
+};
+
 // ── the You profile across devices and tabs (v114) ──
 // The owner's profile (bio, style, memory, the three approval switches above) is one record on the server, and every
 // device used to send its whole copy, newest wins. A tab left open since morning then wrote its old copy back hours
@@ -552,6 +574,8 @@ export function mergeProfile(base, mine, theirs, now = Date.now()) {
     if (is(v)) switches[k] = v; else delete switches[k];
   }
   if (Object.keys(switches).length || t.approvals) out.approvals = switches;
+  const look = newerLook(m.appearance, t.appearance);
+  if (look) out.appearance = look; else delete out.appearance;
   const M = factsOf(m), T = factsOf(t);
   let facts;
   if (b) {

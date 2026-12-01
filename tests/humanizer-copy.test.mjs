@@ -170,7 +170,7 @@ test('copy the lint can’t judge: the review’s fixes stay fixed', async () =>
   // what Save keeps on the device (S.settings in localStorage), as sync.js's footnote does
   assert.match(HTML, /<footer class="sheet-foot">\s*<span class="hint">Theme and model choices stay on this device\.<\/span>/);
   assert.match(APP, /settings: mergeDeep\(structuredClone\(DEFAULT_SETTINGS\), migrateSettings\(LS\.get\('settings', \{\}\)\)\)/);
-  assert.match(await read('public/sync.js'), /Settings, model choices and theme stay on each device\./);
+  assert.match(await read('public/sync.js'), /Settings and model choices stay on each device\. Your theme and primary color follow your owner account to every device\./);
   // the Photos Picker error (src/worker.js), both branches rendered: with Google's project number and without one
   const line = (await read('src/worker.js')).split('\n').find((l) => l.includes('Google says the Photos Picker API'));
   const render = new Function('project', `return ${/msg = (`.*`);\s*$/.exec(line)[1]};`);
