@@ -350,7 +350,7 @@ test('context.js: LinkedIn posts taint what follows, but never hold back more Li
 
 test('app.js: LinkedIn writes always wait for the owner’s tap, “Approve everything” included; the Today run gets the playbook', () => {
   assert.match(APP, /const liWrite = step\.service === 'linkedin' && step\.write;\n(?:[^\n]*\n){0,3}\s+if \(!liWrite && \(approvesAll\(/);
-  assert.match(APP, /\.\.\.\(browser \? \[\.\.\.BROWSER_TOOLS, \.\.\.MESSAGES_TOOLS, \.\.\.LINKEDIN_TOOLS\] : \[\]\)/, 'only while a browser is reachable, and never for a tester (agentTools)');
+  assert.match(APP, /\.\.\.\(browser \? \[\.\.\.BROWSER_TOOLS, \.\.\.LINKEDIN_TOOLS\] : \[\]\)/, 'only while a browser is reachable, and never for a tester (agentTools)');
   assert.match(APP, /: step\.service === 'linkedin'\n\s+\? \{ ok: true, result: await extCall\('linkedin', \{ \.\.\.step\.args, op: liOp\(step\.name\) \}, step\.write \? 150000 : 90000, step\.write \|\| step\.confirm === true \|\| step\.auto === true\) \}/);
   assert.match(APP, /: step\.name === 'linkedin_today' \? liToday\(e, step\.args\)/);
   assert.match(APP, /\$\{e\.params\?\.today === 'linkedin' && run\.browser && !S\.tester \? '\\n\\n' \+ TODAY_PLAYBOOK : ''\}/);

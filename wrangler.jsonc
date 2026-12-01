@@ -64,7 +64,9 @@
   // TESTERS_ENABLED: LinkedIn tester access (src/worker.js testersOn). "1" turns it on; "0" (or no var) keeps it off: the
   // sign-in routes /api/li/* answer 410, tester cookies are ignored and cleared, every tester route refuses, and the app
   // hides every tester surface. The tester code and the Ledger stay. Reopened in v90 at the owner's request (off in v85–v89).
-  "vars": { "SYNC_QUOTA_BYTES": "53687091200", "CANVA_CLIENT_ID": "OC-AaD0HxvGYkj2", "WIKI_CONTACT": "cole@ciprari.ai", "LOOKUP_DISABLED": "0", "TESTERS_ENABLED": "1" },
+  // GMESSAGES_URL: the owner's Google Messages bridge (texts on both phone lines, src/tools.js texts, v143). Its bearer
+  // token is the secret GMESSAGES_TOKEN; without it the Texts connection stays off.
+  "vars": { "SYNC_QUOTA_BYTES": "53687091200", "CANVA_CLIENT_ID": "OC-AaD0HxvGYkj2", "WIKI_CONTACT": "cole@ciprari.ai", "LOOKUP_DISABLED": "0", "TESTERS_ENABLED": "1", "GMESSAGES_URL": "https://sms.ciprari.ai/mcp" },
   // Workers Logs keep our own console output, but not the automatic per-request invocation logs: those record full
   // request URLs, which can carry OAuth codes and invite codes.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } }

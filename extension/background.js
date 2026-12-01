@@ -3,7 +3,7 @@
 // Every click and every typing action first waits for the user's own OK in a window this extension opens itself
 // (confirm.html), whatever Atelier already approved, so a hijacked page or relay can never drive the browser silently.
 // Since 1.3.4 that window has "Don't ask again on this computer": ticked with an Allow, later clicks and typing here run
-// without the window (storage.local noAsk), and since 1.4.0 so do saved-password sign-ins and texts (the window's own
+// without the window (storage.local noAsk), and since 1.4.0 so do saved-password sign-ins (the window's own
 // wording says so since 1.4.1). Only that window can turn it on (no page and no relay command can); the
 // Atelier tab on this computer can turn asking back on (askAgain). Password and payment fields are refused either way.
 // Opening a page, and reading one by its address, run only with Atelier's own approval flag (the owner OK'd that step in
@@ -31,13 +31,11 @@ const MAX_SHOWN_TEXT = 2000; // characters of the text to type shown in the conf
 // confirm: how long a click/type request may wait, from its arrival to the user's answer. Atelier gives a command on
 // this computer 60 s in all, so this leaves room for the action itself. settle: pause after a click or a submit so the
 // page can react. read: the longest wait for a page to answer the extension (a page showing a dialog box never does).
-// helper: the longest wait for the Messages helper on a Mac. A text can so take confirm + helper, 75 s: more than
-// those 60 s, so Atelier has to give a text 90 s, as the relay gives every command (v114). render: the pause that
-// lets a page loaded for a read draw itself.
+// render: the pause that lets a page loaded for a read draw itself.
 // front: the pause after a sign-in tab comes forward. pick: how long a sign-in waits for the user to click their login in
 // Chrome's list when the keys didn't pick it, looking every poll (1.4.3, v120).
 // li: the pause that lets a LinkedIn page draw its posts after it loads (1.4.9, v140).
-const TIMING = { confirm: 45_000, settle: 1200, read: 10_000, fill: 700, helper: 30_000, render: 800, front: 400, pick: 30_000, poll: 500, bar: 900, gm: 8000, wake: 20_000, li: 2500 };
+const TIMING = { confirm: 45_000, settle: 1200, read: 10_000, fill: 700, render: 800, front: 400, pick: 30_000, poll: 500, bar: 900, li: 2500 };
 // After a click or typing request is declined, closed or left unanswered, further ones from the same path (this
 // browser's Atelier tab, or another device through the relay) are refused without a window for a while: 30 s, doubling
 // with each refusal in a row (at most 10 min); an Allow resets it. A hijacked page can't keep stealing the focus.
@@ -239,8 +237,8 @@ const isConfirmPage = (sender) => sender?.id === chrome.runtime.id && String(sen
 const withoutHash = (url) => String(url || '').split('#')[0];
 
 function refusal(action, answer) {
-  const what = action === 'type' ? 'typing' : action === 'signin' ? 'sign-in' : action === 'sms' ? 'text message' : action === 'linkedin' ? 'LinkedIn action' : 'click';
-  const nothing = action === 'type' ? 'nothing was typed' : action === 'signin' ? 'nothing was signed in' : action === 'sms' ? 'nothing was sent' : action === 'linkedin' ? 'nothing was done on LinkedIn' : 'nothing was clicked';
+  const what = action === 'type' ? 'typing' : action === 'signin' ? 'sign-in' : action === 'linkedin' ? 'LinkedIn action' : 'click';
+  const nothing = action === 'type' ? 'nothing was typed' : action === 'signin' ? 'nothing was signed in' : action === 'linkedin' ? 'nothing was done on LinkedIn' : 'nothing was clicked';
   if (answer === 'timeout') return `No one answered the Atelier Browser confirmation on the computer within ${Math.round(TIMING.confirm / 1000)} seconds, so ${nothing}.`;
   if (answer === 'failed') return `The Atelier Browser confirmation window couldn’t be shown, so ${nothing}.`;
   return `The user declined this ${what} in the Atelier Browser confirmation window, so ${nothing}.`;
@@ -266,10 +264,9 @@ async function popupWindow(url) {
 async function asksNothing() {
   try { return (await chrome.storage.local.get(['noAsk'])).noAsk === true; } catch { return false; }
 }
-// What the window shows: the element read from the page, for a text message (sms) who it goes to, and for LinkedIn
-// (1.4.9) what is done to whose post (to) on which page (url).
+// What the window shows: the element read from the page, and for LinkedIn (1.4.9) what is done to whose post (to)
+// on which page (url).
 function looksAt(action, { tabId, element, to, url, op }, token) {
-  if (action === 'sms') return Promise.resolve([{ url: '', title: 'Messages' }, { tag: 'message', type: '', label: String(to || '').slice(0, 200) }]);
   if (action === 'linkedin') return Promise.resolve([{ url: String(url || ''), title: 'LinkedIn' }, { tag: 'linkedin', type: String(op || ''), label: String(to || '').slice(0, 200) }]);
   return withTimeout(Promise.all([
     chrome.tabs.get(tabId),
@@ -304,7 +301,7 @@ async function confirmFirst(action, { tabId, element, text, submit, to, url, op 
       action, via: path, submit: action === 'type' && Boolean(submit),
       element: { tag: target.tag, type: target.type, label: target.label, ...(target.href ? { href: target.href } : {}), ...(target.near ? { near: target.near } : {}) },
       page: { title: tab.title || target.page || '', url: tab.url || target.url || '' },
-      ...(action === 'type' || action === 'sms' || action === 'linkedin' ? { text: typed.slice(0, MAX_SHOWN_TEXT), more: Math.max(0, typed.length - MAX_SHOWN_TEXT) } : {}),
+      ...(action === 'type' || action === 'linkedin' ? { text: typed.slice(0, MAX_SHOWN_TEXT), more: Math.max(0, typed.length - MAX_SHOWN_TEXT) } : {}),
       expiresAt,
     };
     const answer = new Promise((resolve) => { req.answer = resolve; });
@@ -444,140 +441,7 @@ function pageLogin(op, which) {
   return null;
 }
 
-// ── Messages on a Mac (1.4.0) ──
-// The Atelier Messages helper (public/mac/atelier-messages-host.js, set up by public/mac/install-messages.sh) is a
-// native-messaging host: it reads ~/Library/Messages/chat.db read-only and sends through Messages.app. Reading
-// needs nothing more than any read here; sending needs the owner's OK in Atelier and asks in this window like a click.
-const MESSAGES_HOST = 'ai.ciprari.atelier.messages';
-const NO_MESSAGES = 'Messages isn’t set up on this computer. On the Mac, open Atelier Settings → Connections → Set up Messages.';
-const SEND_NEEDS_APPROVAL = 'Sending a text needs the user’s approval in Atelier first, so nothing was sent.';
-const MAX_SMS = 2000;
 const clampInt = (v, lo, hi, dflt) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
-// A send that ends without the helper's own answer may have gone out, or may yet: the helper keeps running after this
-// wait is over (the first send ever sits on macOS's "Chrome wants to control Messages" prompt until the user answers),
-// and a helper that died may have sent first. Both used to read as a plain failure, and a retry then sent the text
-// twice. They now say the outcome isn't known (1.4.1, v114). A helper that never started sent nothing.
-const SEND_UNKNOWN = 'The Messages helper didn’t answer in time, so it isn’t known whether the text was sent. Check Messages before trying again.';
-const SEND_LOST = 'The Messages helper stopped before it answered, so it isn’t known whether the text was sent. Check Messages before trying again.';
-async function messagesHost(msg) {
-  const sending = msg?.op === 'send';
-  let r;
-  try {
-    r = await withTimeout(chrome.runtime.sendNativeMessage(MESSAGES_HOST, msg), TIMING.helper, sending ? SEND_UNKNOWN : 'The Messages helper on this computer didn’t answer.');
-  } catch (err) {
-    const m = err?.message || '';
-    if (/not found|forbidden|not allowed|failed to start|invalid native messaging host/i.test(m)) throw new Error(NO_MESSAGES); // it never ran
-    if (sending) throw new Error(m === SEND_UNKNOWN ? SEND_UNKNOWN : SEND_LOST);
-    if (/native messaging host/i.test(m)) throw new Error(NO_MESSAGES);
-    throw err;
-  }
-  if (!r || r.ok !== true) throw new Error(String(r?.error || 'The Messages helper failed.').slice(0, 400));
-  return r.result;
-}
-
-// ── Personal texts through Google Messages for web (1.4.6, v131) ──
-// The owner's personal Android phone has no helper like the Mac's. Google Messages pairs a phone with a browser tab
-// (messages.google.com/web), and that page marks its parts with data-e2e-* names: the conversation list, each message,
-// the box to type in and the send button. This reads and sends through that tab, in the browser where it is paired.
-// Reading a conversation opens it there, which marks it read on the phone too. A send asks like a text from the Mac.
-const GM_URL = 'https://messages.google.com/web/*';
-const GM_NOT_OPEN = 'Google Messages isn’t open in this browser. Open messages.google.com/web here and pair the phone.';
-const GM_NOT_PAIRED = 'Google Messages isn’t paired in this browser. Open messages.google.com/web here and pair the phone.';
-const GM_NO_CHAT = 'No Google Messages conversation matches that. Use a chat id or name from personal_texts_recent.';
-const GM_NOT_SENT = 'Google Messages didn’t take the text, so it isn’t known whether it was sent. Look at that tab before trying again.';
-function pageGMessages(op, arg = {}) {
-  const clean = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
-  const rows = () => [...document.querySelectorAll('a[data-e2e-conversation]')];
-  const idOf = (a) => String(a.getAttribute('href') || '').split('/').pop();
-  const nameOf = (a) => clean(a.querySelector('[data-e2e-conversation-name]')?.innerText, 80);
-  if (op === 'state') return { paired: !/\/web\/(welcome|authentication)/.test(location.pathname), list: rows().length };
-  if (op === 'recent') {
-    return rows().slice(0, arg.limit).map((a) => ({
-      chat: idOf(a), name: nameOf(a), last: clean(a.querySelector('[data-e2e-conversation-snippet]')?.innerText, 200),
-      at: clean(a.querySelector('mws-relative-timestamp')?.innerText, 40), unread: a.getAttribute('data-e2e-is-unread') === 'true',
-    }));
-  }
-  // The conversation asked for: by its id, its exact name, a phone number (last 10 digits), then a part of its name.
-  if (op === 'open') {
-    const want = clean(arg.chat, 200), low = want.toLowerCase(), digits = want.replace(/\D/g, '');
-    const all = rows();
-    const hit = all.find((a) => idOf(a) === want) || all.find((a) => nameOf(a).toLowerCase() === low)
-      || (digits.length >= 7 && !/[a-z]/i.test(want) ? all.find((a) => nameOf(a).replace(/\D/g, '').endsWith(digits.slice(-10))) : null)
-      || (low.length >= 3 ? all.find((a) => nameOf(a).toLowerCase().includes(low)) : null);
-    if (!hit) return { error: 'none' };
-    hit.click();
-    return { chat: idOf(hit), name: nameOf(hit) };
-  }
-  if (op === 'messages') {
-    const here = String(location.pathname).split('/').pop();
-    if (here !== arg.chat) return { ready: false };
-    const list = [...document.querySelectorAll('mws-message-wrapper')];
-    if (!list.length) return { ready: false };
-    const name = clean(document.querySelector('[data-e2e-header-title]')?.innerText, 80);
-    return {
-      ready: true, name,
-      messages: list.slice(-arg.limit).map((w) => {
-        const said = String(w.querySelector('mws-text-message-part')?.getAttribute('aria-label') || '');
-        const when = /\b(?:Sent|Received) on (.+?)\.(?: |$)/.exec(said)?.[1] || '';
-        const text = clean(w.querySelector('[data-e2e-text-message-content]')?.innerText, 2000) || (w.querySelector('[data-e2e-message-image], mws-image-message-part') ? '(image)' : '(attachment)');
-        return { from: w.getAttribute('is-outgoing') === 'true' ? 'me' : name || 'them', at: clean(when, 60), text };
-      }),
-    };
-  }
-  if (op === 'outgoing') return { n: document.querySelectorAll('mws-message-wrapper[is-outgoing="true"]').length, here: String(location.pathname).split('/').pop() };
-  if (op === 'type') {
-    const box = document.querySelector('[data-e2e-message-input-box]');
-    if (!box) return { error: 'box' };
-    if (clean(box.innerText, 10)) return { error: 'draft' }; // a draft the user left there is never sent along
-    box.focus();
-    document.execCommand('insertText', false, String(arg.text));
-    return { typed: clean(box.innerText, 4000) === clean(arg.text, 4000) };
-  }
-  if (op === 'send') {
-    const btn = document.querySelector('[data-e2e-send-text-button]');
-    if (!btn || btn.disabled) return { error: 'button' };
-    btn.click();
-    return { clicked: true };
-  }
-  return null;
-}
-async function gmTab() {
-  const tabs = await chrome.tabs.query({ url: GM_URL });
-  const tab = tabs.find((t) => /\/web\/conversations/.test(t.url || '')) || tabs[0];
-  if (!tab) throw new Error(GM_NOT_OPEN);
-  // Chrome can't pass undefined into a page ("Value is unserializable"), so an op without a value sends {}.
-  const page = (op, arg = {}) => withTimeout(inPage(tab.id, pageGMessages, [op, arg]), TIMING.read, NOT_RESPONDING);
-  // Chrome's Memory Saver discards an idle tab, and a discarded or frozen tab runs no script (1.4.8). Keep this one
-  // from being discarded again, and wake it with a reload when it doesn't answer.
-  chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
-  let st = tab.discarded ? null : await page('state').catch(() => null);
-  if (!st) st = await gmWake(tab.id, page);
-  if (!st?.paired) throw new Error(GM_NOT_PAIRED);
-  return { tab, page };
-}
-// Reloads the Google Messages tab and waits until its conversation list shows (or it says it isn't paired).
-async function gmWake(tabId, page) {
-  await chrome.tabs.reload(tabId);
-  await waitForLoad(tabId, TIMING.wake);
-  let st = null;
-  for (let waited = 0; waited < TIMING.wake; waited += TIMING.poll) {
-    st = await page('state').catch(() => null);
-    if (st && (!st.paired || st.list > 0)) return st;
-    await sleep(TIMING.poll);
-  }
-  return st; // paired with no conversations yet, or still not answering
-}
-// Opens a conversation in that tab and waits for its messages to show.
-async function gmOpen(page, chat, limit) {
-  const hit = await page('open', { chat });
-  if (!hit || hit.error) throw new Error(GM_NO_CHAT);
-  for (let waited = 0; waited < TIMING.gm; waited += TIMING.poll) {
-    const got = await page('messages', { chat: hit.chat, limit });
-    if (got?.ready) return { ...hit, name: got.name || hit.name, messages: got.messages };
-    await sleep(TIMING.poll);
-  }
-  return { ...hit, messages: [] }; // a conversation with nothing in it yet, or one slow to load
-}
 
 // ── LinkedIn in this browser, signed in as the owner (1.4.9, v140) ──
 // Reads posts, notifications and the owner's own activity, and likes, comments, replies or posts once he says so. It
@@ -1081,64 +945,6 @@ const COMMANDS = {
     if (still) return { signedIn: 'unclear', ...as, note: `${FILLED} The sign-in form is still showing, so it isn’t known whether it went through. Look at that tab before trying again.`, now };
     return { signedIn: 'submitted', ...as, note: FILLED, now };
   },
-  // Messages on this Mac: op recent / read / send (see messagesHost).
-  async messages(args = {}, ctx = {}) {
-    const op = String(args.op || '');
-    if (op === 'recent') return messagesHost({ op, limit: clampInt(args.limit, 1, 50, 20) });
-    if (op === 'read') {
-      const chat = String(args.chat || '').trim().slice(0, 200);
-      if (!chat) throw new Error('Pass chat: a chat id from messages_recent, or a phone number or email.');
-      return messagesHost({ op, chat, limit: clampInt(args.limit, 1, 100, 30) });
-    }
-    if (op === 'send') {
-      if (ctx.approved !== true) throw new Error(SEND_NEEDS_APPROVAL);
-      const to = String(args.to || '').trim().slice(0, 200), text = String(args.text ?? '');
-      if (!to || !text.trim()) throw new Error('Pass to (a chat id, phone number or email) and text.');
-      if (text.length > MAX_SMS) throw new Error(`That text is over ${MAX_SMS} characters.`);
-      await confirmFirst('sms', { to, text }, ctx.via);
-      return messagesHost({ op, to, text });
-    }
-    throw new Error('Unknown Messages action.');
-  },
-  // Personal texts through Google Messages for web in this browser: op recent / read / send (see pageGMessages).
-  async gmessages(args = {}, ctx = {}) {
-    const op = String(args.op || '');
-    if (op === 'recent') {
-      const { page } = await gmTab();
-      return { conversations: (await page('recent', { limit: clampInt(args.limit, 1, 50, 20) })) || [] };
-    }
-    if (op === 'read') {
-      const chat = String(args.chat || '').trim().slice(0, 200);
-      if (!chat) throw new Error('Pass chat: a chat id or a name from personal_texts_recent.');
-      const { page } = await gmTab();
-      const got = await gmOpen(page, chat, clampInt(args.limit, 1, 100, 30));
-      return { chat: got.chat, name: got.name, messages: got.messages };
-    }
-    if (op === 'send') {
-      if (ctx.approved !== true) throw new Error(SEND_NEEDS_APPROVAL);
-      const to = String(args.to || '').trim().slice(0, 200), text = String(args.text ?? '');
-      if (!to || !text.trim()) throw new Error('Pass to (a chat id or a name from personal_texts_recent) and text.');
-      if (text.length > MAX_SMS) throw new Error(`That text is over ${MAX_SMS} characters.`);
-      const { page } = await gmTab();
-      // The conversation is found first, so the confirmation names who gets the text, never just what was asked for.
-      const got = await gmOpen(page, to, 1);
-      await confirmFirst('sms', { to: got.name || to, text }, ctx.via);
-      const before = await page('outgoing');
-      if (before?.here !== got.chat) throw new Error(GM_NOT_SENT); // the tab moved to another conversation meanwhile
-      const typed = await page('type', { text });
-      if (typed?.error === 'draft') throw new Error('That conversation has a draft in its box, so nothing was sent. Ask the user to clear it.');
-      if (!typed?.typed) throw new Error(GM_NOT_SENT);
-      const sent = await page('send');
-      if (!sent?.clicked) throw new Error(GM_NOT_SENT);
-      for (let waited = 0; waited < TIMING.gm; waited += TIMING.poll) {
-        await sleep(TIMING.poll);
-        const now = await page('outgoing');
-        if (now?.here === got.chat && now.n > before.n) return { sent: true, to: got.name || to, chat: got.chat, via: 'Google Messages' };
-      }
-      throw new Error(GM_NOT_SENT);
-    }
-    throw new Error('Unknown personal texts action.');
-  },
   // LinkedIn in this browser: op posts / notifications / read / like / comment / reply / post (see pageLinkedIn).
   async linkedin(args = {}, ctx = {}) {
     const op = String(args.op || '');
@@ -1308,7 +1114,7 @@ function scheduleReconnect() {
   setTimeout(connectRelay, 1000 * 2 ** retry); // 2s … 64s
 }
 // Commands the server may send (pairing/status are local-only).
-const REMOTE_COMMANDS = ['tabs', 'read', 'open', 'elements', 'describe', 'click', 'type', 'signin', 'messages', 'gmessages', 'linkedin', 'show'];
+const REMOTE_COMMANDS = ['tabs', 'read', 'open', 'elements', 'describe', 'click', 'type', 'signin', 'linkedin', 'show'];
 
 // Local-only: pairing handed over by the Atelier page on this computer.
 COMMANDS.pair = async ({ token, origin }) => {
@@ -1323,12 +1129,8 @@ COMMANDS.pair = async ({ token, origin }) => {
 };
 COMMANDS.status = async () => {
   const { relayToken, relayOrigin } = await chrome.storage.local.get(['relayToken', 'relayOrigin']);
-  // On a Mac: this extension's id (the Messages setup command needs it) and whether the Messages helper answers.
-  let mac = false;
-  try { mac = (await chrome.runtime.getPlatformInfo()).os === 'mac'; } catch {}
-  const messages = mac ? await messagesHost({ op: 'ping' }).then(() => true, () => false) : false;
   const { on, time } = await remindGet();
-  return { paired: Boolean(relayToken), origin: relayOrigin || null, connected: ws?.readyState === WebSocket.OPEN, asks: !(await asksNothing()), id: chrome.runtime.id, mac, messages, remind: { on, time } };
+  return { paired: Boolean(relayToken), origin: relayOrigin || null, connected: ws?.readyState === WebSocket.OPEN, asks: !(await asksNothing()), id: chrome.runtime.id, remind: { on, time } };
 };
 // Local-only: the Atelier tab on this computer turns the confirmation window back on. Nothing here can turn it off.
 COMMANDS.askAgain = async () => {

@@ -447,7 +447,7 @@ test('media #6, #1: a failed save of a paid clip rejects as resumable, the job i
   assert.match(APP, /o\?\.retry \? \{ \.\.\.o, ms: 9000, action: \{ label: 'Send again', onClick: \(\) => \{ dictation\.retry\(\); \} \} \} : o/);
 });
 
-test('ui #4, #12, Messages row: the browser bar follows the chosen theme, the token dialog is named, the Messages row says when it does not ask', () => {
+test('ui #4, #12: the browser bar follows the chosen theme, and the token dialog is named', () => {
   const metas = [{ media: '(prefers-color-scheme: dark)', content: '' }, { media: '(prefers-color-scheme: light)', content: '' }];
   const S = { settings: { theme: 'light' } };
   const html = { dataset: {} };
@@ -469,17 +469,16 @@ test('ui #4, #12, Messages row: the browser bar follows the chosen theme, the to
   assert.equal(html.dataset.theme, undefined, 'an unknown theme is Auto'); assert.equal(html.dataset.accent, undefined, 'an unknown color is By mode');
   assert.match(APP, /const THEME_BG = \{ dark: '#0e0d0b', light: '#f3eee3', mainframe: '#030a05', amber: '#0d0903', neon: '#07061a', midnight: '#0a0f16' \};/);
   assert.match(APP, /dlg\.setAttribute\('aria-labelledby', 'tokTitle'\);\r?\n\s+dlg\.innerHTML = `<form method="dialog"><h3 id="tokTitle">/);
-  assert.match(APP, /approveAll\(\) \? 'Atelier can read your texts here and send them\. Approve everything is on, so it doesn’t ask\.'/);
 });
 
-test('v136: an old extension behind the relay says to update it, not "Unknown command gmessages"', async () => {
+test('v136: an old extension behind the relay says to update it, not "Unknown command"', async () => {
   const relay = (error) => async () => ({ ok: false, status: 400, json: async () => ({ ok: false, error }) });
-  const vars = lift({ EXT: { ready: false }, REMOTE: { online: true }, MIN_EXT: '1.4.11', apiHeaders: () => ({}), deviceKind: () => 'linux',
-    fetch: relay('Unknown command gmessages') }, 'extCall');
-  await assert.rejects(vars.extCall('gmessages', { op: 'recent' }), /has an old copy\. Update it to 1\.4\.11 in Settings → Connections/);
+  const vars = lift({ EXT: { ready: false }, REMOTE: { online: true }, MIN_EXT: '1.4.12', apiHeaders: () => ({}), deviceKind: () => 'linux',
+    fetch: relay('Unknown command linkedin') }, 'extCall');
+  await assert.rejects(vars.extCall('linkedin', { op: 'posts' }), /has an old copy\. Update it to 1\.4\.12 in Settings → Connections/);
   await assert.rejects(vars.extCall('signin', {}), /Saved-password sign-in needs Atelier Browser 1\.4\.0/);
-  vars.fetch = relay('Google Messages isn’t open in any browser.');
-  await assert.rejects(vars.extCall('gmessages', {}), /^Error: Google Messages isn’t open in any browser\.$/);
+  vars.fetch = relay('LinkedIn isn’t signed in.');
+  await assert.rejects(vars.extCall('linkedin', {}), /^Error: LinkedIn isn’t signed in\.$/);
 });
 
 test('v137: the writing, web and tools chips switch their own setting; attachments and profile still open Context', () => {

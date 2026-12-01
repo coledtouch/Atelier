@@ -1,7 +1,8 @@
 // v114 review of the static pages and stylesheets (ui #0 to #13, files-v113 #13).
 // The legal pages are public statements in the owner's name, so every sentence added here is held to the code it rests
 // on: the approval settings (public/context.js, Settings → Connections), the extension's own Allow window and its
-// saved-password sign-in (extension/), Messages on a Mac (public/mac/) and attached files (public/files.js). A change to
+// saved-password sign-in (extension/), texts on the owner's phone (src/tools.js texts, v143) and attached files
+// (public/files.js). A change to
 // one of those facts fails here until the page says the new thing. The stylesheet fixes are checked from the CSS text:
 // the contrast ratios are recomputed from the tokens, the rest are pinned rules.
 import { test } from 'node:test';
@@ -11,9 +12,9 @@ import { approvesAll, browseUnasked, readUnasked, standingOn, APPROVAL_KEYS, bui
 import { MAX_FILES, FILES_CHARS } from '../public/files.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const [PRIVACY, TOS, INDEX, APP_CSS, STUDIO_CSS, LEGAL_CSS, APP, EXT, CONFIRM, HOST, RELAY, MERGE] = ['public/privacy.html', 'public/tos.html', 'public/index.html',
+const [PRIVACY, TOS, INDEX, APP_CSS, STUDIO_CSS, LEGAL_CSS, APP, EXT, CONFIRM, TOOLS, RELAY, MERGE] = ['public/privacy.html', 'public/tos.html', 'public/index.html',
   'public/app.css', 'public/studio.css', 'public/legal.css', 'public/app.js', 'extension/background.js', 'extension/confirm.html',
-  'public/mac/atelier-messages-host.js', 'src/relay.js', 'public/sync-merge.js'].map(read);
+  'src/tools.js', 'src/relay.js', 'public/sync-merge.js'].map(read);
 // A page's own text: tags dropped (a link's closing tag leaves a space before the bracket after it: "(see Approvals )").
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const item = (re) => text(re.exec(PRIVACY)?.[1] || '');
@@ -40,7 +41,7 @@ test('privacy #approvals says what asks by default and names the three owner set
   assert.equal(approvesAll({ on: true }), true);
   assert.equal(approvesAll({ on: false }), false);
   assert.equal(readUnasked({ service: 'gmail', write: false }, { on: true }), true);
-  assert.equal(readUnasked({ service: 'messages', write: false }, { on: true }), true, 'reading texts is an account read');
+  assert.equal(readUnasked({ service: 'texts', write: false }, { on: true }), true, 'reading texts is an account read');
   assert.equal(readUnasked({ service: 'gmail', write: true }, { on: true }), false);
   assert.equal(readUnasked({ service: 'browser', write: false }, { on: true }), false);
   assert.equal(browseUnasked({ service: 'browser', write: false }, { on: true }), true);
@@ -139,31 +140,26 @@ test('the Browser extension item: its Allow window, the box that turns it off, a
     assert.ok(T.includes(words), `terms: ${words}`);
 });
 
-// ── ui #1: Messages on a Mac ──
-test('Messages on a Mac is disclosed as the helper, the extension and the agent run it; the terms name it; testers have none of it', () => {
+// ── ui #1: texts on the owner's phone (v143: the Google Messages bridge; the Mac helper and the browser tab are gone) ──
+test('texts are disclosed as the bridge and the agent run them; the terms name them; testers have none of it', () => {
   const m = item(/<li id="messages">([\s\S]*?)<\/li>/);
-  for (const words of ['Messages on a Mac — the owner can install an optional helper on a Mac.', 'Its setup command is in Settings → Connections.',
-    'Atelier can then read texts in that Mac’s Messages app when asked.', 'That covers iMessage and SMS conversations: who is in them, their messages and the times.',
-    'The helper opens the Messages database read-only.', 'The texts Atelier reads go to the AI provider of the model chosen for that request.',
-    'Answers that quote a text, and texts Atelier sent, are saved in the owner’s synced threads.', 'So are web addresses found in the texts it read.',
-    'Atelier can also send a text through Messages on that Mac.',
-    'By default it asks first on an approval card. The extension then asks again on the Mac.',
-    'The settings under Approvals and “Don’t ask again on this computer” can remove those steps.']) assert.ok(m.includes(words), words);
-  // the helper: Messages' own database, opened read-only; a conversation's people, words and times
-  assert.match(HOST, /const db = `\$\{\$\.NSHomeDirectory\(\)\.js\}\/Library\/Messages\/chat\.db`;\s*const r = run\('\/usr\/bin\/sqlite3', \['-readonly', '-json', db, sql\]\);/);
-  assert.match(HOST, /const handles = String\(r\.people \|\| r\.id \|\| ''\)\.split\(', '\)\.filter\(Boolean\);/);
-  assert.match(HOST, /return \{ chat: r\.chat, name: r\.name \|\| \(handles\.length === 1 \? nameOf\(book, handles\[0\]\) : ''\), people: names\.join\(', '\), handles: handles\.join\(', '\), service: r\.service \|\| '', last: \{ at: appleDate\(r\.d\), fromMe: r\.fromMe === 1, text: bodyOf\(r\) \} \};/);
-  assert.match(HOST, /return rows\.slice\(\)\.reverse\(\)\.map\(\(r\) => \(\{ at: appleDate\(r\.d\), from: r\.fromMe === 1 \? 'me' : nameOf\(book, r\.sender\) \|\| r\.sender \|\| 'them', text: bodyOf\(r\) \}\)\);/);
-  // the setup command is copied from Settings → Connections
-  assert.match(APP, /const cmd = `curl -fsSL \$\{location\.origin\}\/mac\/install-messages\.sh \| sh -s \$\{id\}`;/);
-  // sending: a write in the app (its card), refused by the relay and by the extension without the app's approval flag,
-  // then the extension's own window; reading needs none of that
-  assert.match(APP, /\n {2}\['messages_send', 'Send a text', true, /);
-  for (const read of ['messages_recent', 'messages_read']) assert.match(APP, new RegExp(`\\n {2}\\['${read}', '[^']+', false, `), `${read} is a read`);
-  assert.equal(relayNeedsApproval('messages', { op: 'send' }), true);
-  assert.equal(relayNeedsApproval('messages', { op: 'read' }), false);
-  assert.match(EXT, /if \(op === 'send'\) \{\s*if \(ctx\.approved !== true\) throw new Error\(SEND_NEEDS_APPROVAL\);/);
-  assert.match(EXT, /await confirmFirst\('sms', \{ to, text \}, ctx\.via\);\s*return messagesHost\(\{ op, to, text \}\);/);
+  for (const words of ['Texts on the owner’s phone — the owner can connect Atelier to their own Google Messages bridge.',
+    'The owner runs that small service on their own Cloudflare account.', 'It is paired with their Android phone through Google Messages.',
+    'Atelier can then read texts on both of the phone’s lines when asked.',
+    'Photos and files in a text open only through links that expire after 15 minutes.',
+    'The texts Atelier reads go to the AI provider of the model chosen for that request.',
+    'Answers that quote a text, and texts Atelier sent, are saved in the owner’s synced threads.',
+    'Atelier can also send a text from the phone.', 'By default it asks first on an approval card. The card names the line and who gets the text.',
+    'The settings under Approvals can remove that step.', 'Testers can’t use any of this.']) assert.ok(m.includes(words), words);
+  assert.doesNotMatch(P, /iMessage|on a Mac|Messages app/);
+  // the bridge: one MCP call per tool, its token a secret; links, never the bridge's own file paths
+  assert.match(TOOLS, /ready: \(env\) => Boolean\(env\.GMESSAGES_URL && env\.GMESSAGES_TOKEN\)/);
+  assert.match(TOOLS, /return \{ links: r\.download_links \|\| \[\], expires: r\.download_links_expire, note: r\.note \};/);
+  // sending: a write (its card names the line and who), and nothing goes to a conversation that isn't the one named
+  assert.match(TOOLS, /texts_send: \{\s*write: true, label: 'Send a text',/);
+  assert.match(TOOLS, /if \(!recipientMatches\(conversation, a\.recipient\)\) \{/);
+  assert.match(APP, /st\.name === 'texts_send' \? `<p class="ac-target">\$\{st\.args\?\.from_line \? `From your <b>/);
+  assert.doesNotMatch(RELAY, /'messages'|gmessages/);
   // what the thread keeps: a step's arguments (a sent text's words and who it went to) and the web addresses in what a
   // tool returned (e.toolUrls), never the result itself
   const step = /\n {6}const step = \{ id: uid\(\), name: call\.function\.name, ([^}]*)\};/.exec(APP)?.[1] || '';
@@ -171,11 +167,9 @@ test('Messages on a Mac is disclosed as the helper, the extension and the agent 
   assert.doesNotMatch(step, /result/, 'and no result');
   assert.match(APP, /messages\.push\(\{ role: 'tool', tool_call_id: call\.id, content: JSON\.stringify\(result\.ok \? result\.result : \{ error: result\.error \}\)/, 'the result goes to the model, in this run’s messages');
   assert.match(APP, /noteToolUrls\(e, result\.result\);/);
-  assert.match(APP, /\n {2}if \(have\.size\) e\.toolUrls = \[\.\.\.have\];/);
-  // the owner's only: a tester has no tools at all, and no browser
+  // the owner's only: a tester has no tools at all
   assert.match(APP, /\nconst agentTools = \(browser = liveBrowser\(\)\) => \(S\.tester \? \[\] : /);
-  assert.match(APP, /\nconst browserAvailable = \(\) => !S\.tester && \(EXT\.ready \|\| REMOTE\.online\);/);
-  assert.ok(T.includes('It can also work with GitHub, Stripe, Cloudflare and Railway, and with your desktop browser. On a Mac, it can also read and send texts through the Messages app.'));
+  assert.ok(T.includes('It can also work with GitHub, Stripe, Cloudflare and Railway, and with your desktop browser. It can also read and send texts on the owner’s phone through Google Messages.'));
   assert.ok(T.includes('Testers cannot connect accounts (such as Google, Canva or Slack) or use browser control or Messages.'));
 });
 
