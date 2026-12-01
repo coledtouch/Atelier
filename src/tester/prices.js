@@ -190,6 +190,12 @@ const TABLE = {
     fallbacks: ['anthropic:claude-opus-5', 'anthropic:claude-opus-4-8'],
     note: 'Most expensive chat model. Cache reads 0.025x. Needs 30-day retention (ZDR orgs get a 400).',
   }),
+  // v146 (read 2026-12-01: models/fable-5-2 overview, what's-new and migration guide, pricing): a drop-in for 5.1 at
+  // $8/$40, the same permitted fallback targets (Claude Opus 5 and Claude Opus 4.8) and the same 30-day retention rule.
+  'anthropic:claude-fable-5-2': anthropic(8, 40, 10, 16, 0.2, {
+    fallbacks: ['anthropic:claude-opus-5', 'anthropic:claude-opus-4-8'],
+    note: 'Cache reads 0.025x. Needs 30-day retention (ZDR orgs get a 400). Full 1M context at standard pricing.',
+  }),
   // Fallback targets: priced so settle can cost usage.iterations entries. Testers cannot request them directly.
   'anthropic:claude-opus-5': anthropic(5, 25, 6.25, 10, 0.5, {
     fallbacks: ['anthropic:claude-opus-4-8'], tester: false, why: 'server-side fallback target only (not in app.js roles)',
@@ -218,6 +224,19 @@ const TABLE = {
     imageTokens: null, source: SRC.openai,
     note: 'Not in the vision sizing/multiplier table, so per-image tokens are unpublished.',
   },
+  // v146 (read 2026-12-01, models and pricing pages): short context <=272K, long >272K (whole request repriced).
+  // Cache writes: the 30-minute rate (1.25x input); the long-context write is taken at the same 1.25x.
+  'openai:gpt-6.2-astra': {
+    kind: 'chat', provider: 'openai', input: 16, output: 60, cacheWrite: 20, cacheRead: 0.8,
+    base: { upTo: OPENAI_LONG, input: 8, output: 40, cacheWrite: 10, cacheRead: 0.4 },
+    imageTokens: null, source: SRC.openai,
+    note: 'Vision patch rule for 6.2 not read yet, so per-image tokens count as unpublished.',
+  },
+  'openai:gpt-6.2-sol': {
+    kind: 'chat', provider: 'openai', input: 4, output: 15, cacheWrite: 5, cacheRead: 0.2,
+    base: { upTo: OPENAI_LONG, input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
+    imageTokens: null, source: SRC.openai, note: 'Same rates as GPT-6.1 Sol.',
+  },
 
   // ── Google Gemini (Paid tier, Standard). Implicit caching has no write fee (cacheWrite = input).
   'gemini:gemini-3.8-flash': {
@@ -230,6 +249,17 @@ const TABLE = {
     kind: 'chat', provider: 'gemini', input: 4, output: 18, cacheWrite: 4, cacheRead: 0.4,
     base: { upTo: GEMINI_PRO_LONG, input: 2, output: 12, cacheWrite: 2, cacheRead: 0.2 },
     imageTokens: 2_240, videoTokensPerSecond: GEMINI_VIDEO_TOKENS_PER_SECOND, source: SRC.gemini,
+  },
+  // v146 (Gemini 4 launch posts and the Gemini API / Cloud docs, read 2026-12-01). Argon's introductory $2/$10 ended
+  // 2026-11-30, so $4/$20 stands. Hydrogen is flat across its 1M context. Neither cache-read rate was read, so cache
+  // reads are charged at the input rate (never under).
+  'gemini:gemini-4-argon': {
+    kind: 'chat', provider: 'gemini', input: 4, output: 20, cacheWrite: 4, cacheRead: 4,
+    imageTokens: null, source: SRC.gemini, note: 'Per-image tokens and the cache-read rate not read yet.',
+  },
+  'gemini:gemini-4-hydrogen': {
+    kind: 'chat', provider: 'gemini', input: 1.5, output: 7.5, cacheWrite: 1.5, cacheRead: 1.5,
+    imageTokens: null, source: SRC.gemini, note: 'Flat across the 1M context. Per-image tokens and the cache-read rate not read yet.',
   },
   'gemini:gemini-3.5-flash-lite': {
     kind: 'chat', provider: 'gemini', input: 0.3, output: 2.5, cacheWrite: 0.3, cacheRead: 0.03,
@@ -246,6 +276,12 @@ const TABLE = {
   'deepseek:deepseek-v4-pro': { kind: 'chat', provider: 'deepseek', input: 1.32, output: 3.96, cacheWrite: 1.32, cacheRead: 0.044, imageTokens: 0, source: SRC.deepseek, note: 'DeepSeek-V4-Pro-0813. No vision.' },
 
   // ── Meta (Standard tier; never the -contributor ids, which train on prompts).
+  // v146: Muse Ember 1.0 (pricing-rate-limits, read 2026-12-01). Over 200K input the whole request takes the higher rates.
+  'meta:muse-ember-1.0': {
+    kind: 'chat', provider: 'meta', input: 0.3, output: 1.5, cacheWrite: 0.3, cacheRead: 0.012,
+    base: { upTo: 200_000, input: 0.1, output: 0.5, cacheWrite: 0.1, cacheRead: 0.004 },
+    imageTokens: null, source: SRC.meta, note: 'Image input rules not read yet.',
+  },
   'meta:muse-spark-1.3': { kind: 'chat', provider: 'meta', input: 1.25, output: 4.25, cacheWrite: 1.25, cacheRead: 0.15, imageTokens: null, source: SRC.meta, note: 'Image tokens scale with resolution and have no published cap.' },
 
   // ── NVIDIA build (bare ids; free on the owner's key, rate- and quota-limited: count requests).
