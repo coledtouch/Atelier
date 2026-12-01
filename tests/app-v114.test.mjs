@@ -451,13 +451,23 @@ test('ui #4, #12: the browser bar follows the chosen theme, and the token dialog
   const metas = [{ media: '(prefers-color-scheme: dark)', content: '' }, { media: '(prefers-color-scheme: light)', content: '' }];
   const S = { settings: { theme: 'light' } };
   const html = { dataset: {} };
-  const { applyTheme } = lift({ S, THEME_BG: { dark: '#0e0d0b', light: '#f3eee3' }, document: { documentElement: html, querySelectorAll: () => metas } }, 'applyTheme');
+  const THEME_BG = { dark: '#0e0d0b', light: '#f3eee3', mainframe: '#030a05', amber: '#0d0903', neon: '#07061a', midnight: '#0a0f16' };
+  const vars = { S, THEME_BG, THEMES: ['auto', ...Object.keys(THEME_BG)], ACCENTS: { '': 'By mode', ask: 'Lime', code: 'Teal', image: 'Orange', video: 'Pink', ideas: 'Gold', build: 'Indigo' }, document: { documentElement: html, querySelectorAll: () => metas } };
+  vars.themeOf = new Function('THEMES', `return (${/\nconst themeOf = (.+);\n/.exec(APP)[1]})`)(vars.THEMES);
+  vars.accentOf = new Function('ACCENTS', `return (${/\nconst accentOf = (.+);\n/.exec(APP)[1]})`)(vars.ACCENTS);
+  const { applyTheme } = lift(vars, 'paintTheme', 'applyTheme');
   applyTheme();
   assert.deepEqual(metas.map((m) => m.content), ['#f3eee3', '#f3eee3']);
   S.settings.theme = 'auto'; applyTheme();
   assert.deepEqual(metas.map((m) => m.content), ['#0e0d0b', '#f3eee3']);
   assert.equal(html.dataset.theme, undefined);
-  assert.match(APP, /const THEME_BG = \{ dark: '#0e0d0b', light: '#f3eee3' \};/);
+  // the studio themes paint both bars their own black, and a primary color rides on <html data-accent>
+  S.settings = { theme: 'mainframe', accent: 'image' }; applyTheme();
+  assert.deepEqual(metas.map((m) => m.content), ['#030a05', '#030a05']);
+  assert.equal(html.dataset.theme, 'mainframe'); assert.equal(html.dataset.accent, 'image');
+  S.settings = { theme: 'nope', accent: 'nope' }; applyTheme();
+  assert.equal(html.dataset.theme, undefined, 'an unknown theme is Auto'); assert.equal(html.dataset.accent, undefined, 'an unknown color is By mode');
+  assert.match(APP, /const THEME_BG = \{ dark: '#0e0d0b', light: '#f3eee3', mainframe: '#030a05', amber: '#0d0903', neon: '#07061a', midnight: '#0a0f16' \};/);
   assert.match(APP, /dlg\.setAttribute\('aria-labelledby', 'tokTitle'\);\r?\n\s+dlg\.innerHTML = `<form method="dialog"><h3 id="tokTitle">/);
 });
 

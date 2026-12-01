@@ -212,15 +212,16 @@ test('Settings → Connections: the hint under the list holds whether approvals 
 
 test('every segmented control in index.html is a named radio group, and every aria-labelledby points at an id on the page', () => {
   const ids = new Set([...INDEX.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
-  const segs = [...INDEX.matchAll(/<div class="seg"[^>]*>/g)].map((m) => m[0]);
-  assert.ok(segs.length >= 6, `${segs.length} segmented controls found`);
+  // the theme cards and primary-color dots (Appearance) are radio groups too, held to the same rule
+  const segs = [...INDEX.matchAll(/<div class="(?:seg|theme-grid|accent-row)"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(segs.length >= 7, `${segs.length} segmented controls found`);
   for (const tag of segs) {
     assert.match(tag, / role="radiogroup"/, tag);
     assert.match(tag, / aria-labelledby="[^"]+"| aria-label="[^"]+"/, `${tag} has a name`);
   }
   for (const [, list] of INDEX.matchAll(/\saria-labelledby="([^"]+)"/g)) for (const id of list.split(/\s+/)) assert.ok(ids.has(id), `aria-labelledby="${id}" has its element`);
   // the two that had no name (v114): each takes its section's heading
-  assert.match(INDEX, /<h4 id="themeLabel">Appearance<\/h4>\s*<div class="seg" id="themeSeg" role="radiogroup" aria-labelledby="themeLabel">/);
+  assert.match(INDEX, /<h4 id="themeLabel">Appearance<\/h4>\s*<div class="theme-grid" id="themeSeg" role="radiogroup" aria-labelledby="themeLabel">/);
   assert.match(INDEX, /<h4 id="lookupLabel">Look up<\/h4>\s*<p class="hint"[^>]*>[^<]*<\/p>\s*<div class="seg" id="lookupSeg" role="radiogroup" aria-labelledby="lookupLabel">/);
   // Settings sorts its sections by each heading's text (app.js settingsGroups): an id on the heading leaves that alone
   assert.match(APP, /settingsGroups\[\$\('h4', section\)\?\.textContent\]/);
@@ -237,7 +238,7 @@ const vars = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*([^
 const AA = 4.5; // small text
 const MODES = ['c-ask', 'c-code', 'c-image', 'c-video', 'c-ideas', 'c-build'];
 const DARK = vars(/^:root \{([\s\S]*?)\n\}/m.exec(APP_CSS)[1]);
-const PAPER_AUTO = vars(/@media \(prefers-color-scheme: light\) \{\n {2}:root:not\(\[data-theme='dark'\]\) \{([\s\S]*?)\n {2}\}\n\}/.exec(APP_CSS)[1]);
+const PAPER_AUTO = vars(/@media \(prefers-color-scheme: light\) \{\n {2}:root:not\(\[data-theme\]\) \{([\s\S]*?)\n {2}\}\n\}/.exec(APP_CSS)[1]);
 const PAPER_SET = vars(/\n:root\[data-theme='light'\] \{([\s\S]*?)\n\}/.exec(APP_CSS)[1]);
 // The share of its own colour behind a selected tab's label (.mode-ink) and a selected chip's (.chip.on).
 const tintOf = (selector) => Number(new RegExp(`\\n${selector.replace(/\./g, '\\.')} \\{[^}]*background: color-mix\\(in srgb, var\\(--accent\\) (\\d+)%, transparent\\);`).exec(APP_CSS)?.[1]) / 100;

@@ -8,33 +8,33 @@
 // double as a fallback chain if a model is retired (404/410). Any other ID can be typed in Settings.
 // Every relative import carries ?v=<sw.js VERSION number> (a cached old module never meets a new app.js): bump them all
 // with `node scripts/bump-version.mjs <n>`, and keep each import on one line.
-import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=143';
-import * as Sync from './sync.js?v=143';
-import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=143';
-import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=143';
-import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=143';
-import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=143';
-import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=143';
-import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=143';
-import { initLookup } from './lookup.js?v=143';
-import { createRemix } from './remix-app.js?v=143';
-import { sendMode, looksLikeQuestion } from './remix.js?v=143';
-import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=143';
-import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=143';
-import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=143';
-import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=143';
-import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=143';
-import * as ClaudeImport from './claude-import.js?v=143';
-import { createFeedback } from './feedback.js?v=143';
-import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=143';
-import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=143';
-import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=143';
-import { renderAppErrors, loadAppErrors } from './app-errors.js?v=143';
-import { HUMANIZER } from './humanizer.js?v=143';
-import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=143';
-import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=143';
-import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=143';
-import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=143';
+import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=144';
+import * as Sync from './sync.js?v=144';
+import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=144';
+import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=144';
+import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=144';
+import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=144';
+import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=144';
+import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=144';
+import { initLookup } from './lookup.js?v=144';
+import { createRemix } from './remix-app.js?v=144';
+import { sendMode, looksLikeQuestion } from './remix.js?v=144';
+import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=144';
+import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=144';
+import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=144';
+import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=144';
+import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=144';
+import * as ClaudeImport from './claude-import.js?v=144';
+import { createFeedback } from './feedback.js?v=144';
+import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=144';
+import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=144';
+import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=144';
+import { renderAppErrors, loadAppErrors } from './app-errors.js?v=144';
+import { HUMANIZER } from './humanizer.js?v=144';
+import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=144';
+import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=144';
+import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=144';
+import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=144';
 
 const PREMIUM_MODELS = {
   // Everyday answers: fast + cheap. Hard prompts escalate to `smart` automatically.
@@ -224,7 +224,7 @@ const LS = {
 const SETTINGS_V = 3;
 // models: '' means Auto (best available); a value pins that role to a model.
 const DEFAULT_SETTINGS = {
-  v: SETTINGS_V, passcode: '', name: '', about: '', theme: 'auto', lookup: '', temperature: 0.6,
+  v: SETTINGS_V, passcode: '', name: '', about: '', theme: 'auto', accent: '', lookup: '', temperature: 0.6,
   keys: { anthropic: '', openai: '', gemini: '' },
   models: { agent: '', ask: '', smart: '', reason: '', code: '', write: '', vision: '', watch: '', ideas: '', build: '', fast: '' },
   readAloud: { voice: 'atelier', speed: 1, auto: true }, // Settings → Read aloud (public/readaloud.js); not opts.ask.voice, the "As me" chip
@@ -1187,7 +1187,7 @@ function storageError(err) { console.error(err); toast('Couldn’t save your wor
 // This build (scripts/bump-version.mjs moves it with every ?v=). Every API call names it (x-atelier-build): the Worker
 // refuses a build below its floor on the routes that act on your accounts or synced data (src/worker.js
 // MIN_CLIENT_BUILD → 426 app_outdated, appOutdated below). Feedback reports it too.
-const APP_BUILD = '143';
+const APP_BUILD = '144';
 const SW_CHECK_MS = 3_600_000; // how often a long-open tab looks for a new version (when it comes back into view)
 function apiHeaders(extra = {}) {
   const h = { 'content-type': 'application/json', 'x-atelier-build': APP_BUILD, ...extra };
@@ -6805,7 +6805,9 @@ function openSettings() {
   f.passcode.value = s.passcode;
   showPassWeak();
   f.temperature.value = s.temperature; $('#tempVal').textContent = s.temperature;
-  $$('input[name=theme]', f).forEach((r) => (r.checked = r.value === s.theme));
+  $$('input[name=theme]', f).forEach((r) => (r.checked = r.value === themeOf(s.theme)));
+  $$('input[name=accent]', f).forEach((r) => (r.checked = r.value === accentOf(s.accent)));
+  showAccentName();
   $$('input[name=lookup]', f).forEach((r) => (r.checked = r.value === lookupMode()));
   renderReadAloud();
   $('#modelFields').innerHTML = MODEL_ROLES.map(([k, l]) => {
@@ -6867,7 +6869,7 @@ $('#readAuto').addEventListener('change', (ev) => {
   S.settings.readAloud.auto = ev.target.checked; saveSettings();
   if (!ev.target.checked) stopReading({ autoOnly: true, disarm: true }); // off: a read that started by itself stops too
 });
-$('#settings').addEventListener('close', () => { if (previewing) reader.stop(); }); // a preview ends with the sheet
+$('#settings').addEventListener('close', () => { if (previewing) reader.stop(); applyTheme(); }); // a preview ends with the sheet; so does a theme tried and not saved
 // A focused field in an open dialog stays visible as the on-screen keyboard resizes the viewport.
 vv?.addEventListener('resize', () => { const f = document.activeElement; if (f?.matches?.('input:not([type=range], [type=radio], [type=checkbox]), textarea') && f.closest('dialog[open]')) requestAnimationFrame(() => f.scrollIntoView({ block: 'nearest' })); });
 $('#settingsForm').temperature.oninput = (ev) => { $('#tempVal').textContent = ev.target.value; };
@@ -6893,7 +6895,8 @@ $('#settingsForm').addEventListener('submit', async (ev) => {
   // A page that isn't the owner's (a tester's Settings) never clears the owner's passcode backup; typing one in signs in.
   if (s.passcode || workspace === 'owner') await DB.ownerPasscodeSet(s.passcode).catch(() => {});
   s.temperature = +f.temperature.value;
-  s.theme = $('input[name=theme]:checked', f)?.value || 'auto';
+  s.theme = themeOf($('input[name=theme]:checked', f)?.value);
+  s.accent = accentOf($('input[name=accent]:checked', f)?.value);
   // Only a choice that differs from the role's default is stored: a Save never pins an implicit “Automatic” for whoever
   // signs in next on this device.
   const lk = $('input[name=lookup]:checked', f)?.value || lookupMode();
@@ -7158,13 +7161,34 @@ $('#wipeBtn').onclick = async () => {
 };
 
 // The browser bar follows the chosen theme, not only the device's (v114: Paper on a dark phone drew a black bar).
-const THEME_BG = { dark: '#0e0d0b', light: '#f3eee3' };
+const THEME_BG = { dark: '#0e0d0b', light: '#f3eee3', mainframe: '#030a05', amber: '#0d0903', neon: '#07061a', midnight: '#0a0f16' };
+const THEMES = ['auto', ...Object.keys(THEME_BG)];
+// Primary color: '' keeps each mode's own; a mode's key paints every mode in that color (app.css html[data-accent]).
+const ACCENTS = { '': 'By mode', ask: 'Lime', code: 'Teal', image: 'Orange', video: 'Pink', ideas: 'Gold', build: 'Indigo' };
+const themeOf = (t) => (THEMES.includes(t) ? t : 'auto');
+const accentOf = (a) => (typeof a === 'string' && Object.hasOwn(ACCENTS, a) ? a : '');
 function applyTheme() {
-  const t = S.settings.theme;
-  if (t === 'auto') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = t;
+  paintTheme(S.settings.theme, S.settings.accent);
+}
+function paintTheme(theme, accent) {
+  const t = themeOf(theme), a = accentOf(accent), root = document.documentElement;
+  if (t === 'auto') delete root.dataset.theme;
+  else root.dataset.theme = t;
+  if (a) root.dataset.accent = a;
+  else delete root.dataset.accent;
   for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = THEME_BG[t] || THEME_BG[/light/.test(m.media) ? 'light' : 'dark'];
 }
+function showAccentName() {
+  const el = $('#accentName');
+  if (el) el.textContent = ACCENTS[accentOf($('#settingsForm input[name=accent]:checked')?.value)] || '';
+}
+// Settings → Appearance tries a theme or color as soon as it is picked; closing without Save puts the saved one back.
+$('#settingsForm').addEventListener('change', (ev) => {
+  if (!ev.target.matches?.('input[name=theme], input[name=accent]')) return;
+  const f = $('#settingsForm');
+  paintTheme($('input[name=theme]:checked', f)?.value, $('input[name=accent]:checked', f)?.value);
+  showAccentName();
+});
 
 // ───────────────────────── connections ─────────────────────────
 const CONNECTORS = [
