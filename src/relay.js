@@ -14,7 +14,6 @@ const COMMAND_TIMEOUT_MS = 90_000;
 // (extension/background.js) checks open and read once more.
 export function relayNeedsApproval(cmd, args) {
   if (cmd === 'click' || cmd === 'type' || cmd === 'signin' || cmd === 'open') return true;
-  if (cmd === 'messages' || cmd === 'gmessages') return args?.op === 'send';
   // LinkedIn (v140): a like, comment, reply or post. Reading posts goes only to pages the extension builds itself.
   if (cmd === 'linkedin') return ['like', 'comment', 'reply', 'post'].includes(args?.op);
   return cmd === 'read' && Boolean(args?.url);
@@ -25,11 +24,6 @@ export function relayNeedsApproval(cmd, args) {
 const DEVICES = ['mac', 'win', 'linux', 'other'];
 const deviceFromAgent = (agent) => (/Macintosh|Mac OS X/i.test(agent) ? 'mac' : /Windows/i.test(agent) ? 'win' : /Linux|CrOS/i.test(agent) ? 'linux' : 'other');
 const deviceOf = (ws) => { const a = ws.deserializeAttachment?.() || {}; return DEVICES.includes(a.device) ? a.device : deviceFromAgent(a.agent || ''); };
-
-// What a browser with no Google Messages tab, or an unpaired one, answers (extension/background.js GM_NOT_OPEN / GM_NOT_PAIRED).
-// An extension older than 1.4.x has no gmessages command and did nothing (v136): the search goes on past it too.
-// Before, the Mac on 1.4.0, the newest connection, answered first and stopped it.
-const NO_GM_TAB = /^(Google Messages isn’t (open|paired) in this browser|Unknown command gmessages$)/;
 
 function timingSafe(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
@@ -46,14 +40,12 @@ export class Relay extends DurableObject {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
-  // v130: one connection for each kind of computer (a Mac, a Windows PC, ...), where there was one in all. The owner's
-  // PC connected, the Mac's connection was closed as "replaced", and his texts could no longer be reached: Messages is
-  // on the Mac alone. A command goes to the newest connection, and a Messages command to the newest one from a Mac.
-  browser(cmd) {
+  // v130: one connection for each kind of computer (a Mac, a Windows PC, ...), where there was one in all, so pairing
+  // one computer doesn't sign another out. A command goes to the newest connection. (Texts no longer come through a
+  // browser at all since v143: they go through the owner's Google Messages bridge, src/tools.js texts.)
+  browser() {
     const sockets = this.ctx.getWebSockets('browser');
-    if (cmd !== 'messages') return sockets[sockets.length - 1] || null; // newest connection wins
-    for (let i = sockets.length - 1; i >= 0; i--) if (deviceOf(sockets[i]) === 'mac') return sockets[i];
-    return null;
+    return sockets[sockets.length - 1] || null;
   }
 
   async fetch(req) {
@@ -101,7 +93,7 @@ export class Relay extends DurableObject {
     if (url.pathname === '/status') {
       const ws = this.browser();
       const info = ws?.deserializeAttachment() || {};
-      return Response.json({ online: Boolean(ws), since: info.since || null, mac: Boolean(this.browser('messages')) });
+      return Response.json({ online: Boolean(ws), since: info.since || null });
     }
 
     if (url.pathname === '/cmd' && req.method === 'POST') {
@@ -109,33 +101,21 @@ export class Relay extends DurableObject {
       // Defence in depth behind the Worker's own check: nothing that needs the owner's OK reaches the browser without it.
       // Checked first (v130), before any connection is looked for: an unapproved step is refused whichever computer is on.
       if (relayNeedsApproval(cmd, args) && approved !== true) return Response.json({ ok: false, error: 'This action needs your approval in the app.' }, { status: 403 });
-      const ws = this.browser(cmd);
-      if (!ws && cmd === 'messages' && this.browser()) return Response.json({ ok: false, error: 'Your Mac isn’t connected, and texts go through it. Open Atelier in Chrome on the Mac, then try again.' }, { status: 503 });
+      const ws = this.browser();
       if (!ws) return Response.json({ ok: false, error: 'Your computer’s browser isn’t connected — make sure the computer is on and Chrome is open.' }, { status: 503 });
-      // Personal texts (gmessages, v131) live in whichever browser has Google Messages paired, and nothing here knows
-      // which. Each connected computer is asked, newest first, until one doesn't answer that it has no such tab. A
-      // browser without it sends nothing and changes nothing. Every other command goes to the one connection chosen.
-      const order = cmd === 'gmessages' ? this.ctx.getWebSockets('browser').slice().reverse() : [ws];
-      let last = null;
-      for (const sock of order) {
-        const id = crypto.randomUUID();
-        const reply = new Promise((resolve) => {
-          const timer = setTimeout(() => { this.pending.delete(id); resolve({ ok: false, error: 'Your computer didn’t respond in time.' }); }, COMMAND_TIMEOUT_MS);
-          this.pending.set(id, { resolve, timer });
-        });
-        try {
-          sock.send(JSON.stringify({ id, cmd, args, approved: approved === true })); // the extension checks it again
-        } catch {
-          const p = this.pending.get(id);
-          if (p) { clearTimeout(p.timer); this.pending.delete(id); }
-          last = { lost: true };
-          continue;
-        }
-        last = await reply;
-        if (!(cmd === 'gmessages' && last.ok === false && NO_GM_TAB.test(last.error || ''))) return Response.json(last);
+      const id = crypto.randomUUID();
+      const reply = new Promise((resolve) => {
+        const timer = setTimeout(() => { this.pending.delete(id); resolve({ ok: false, error: 'Your computer didn’t respond in time.' }); }, COMMAND_TIMEOUT_MS);
+        this.pending.set(id, { resolve, timer });
+      });
+      try {
+        ws.send(JSON.stringify({ id, cmd, args, approved: approved === true })); // the extension checks it again
+      } catch {
+        const p = this.pending.get(id);
+        if (p) { clearTimeout(p.timer); this.pending.delete(id); }
+        return Response.json({ ok: false, error: 'Lost the connection to your computer.' }, { status: 503 });
       }
-      if (last?.lost) return Response.json({ ok: false, error: 'Lost the connection to your computer.' }, { status: 503 });
-      return Response.json(last);
+      return Response.json(await reply);
     }
 
     return new Response('Not found', { status: 404 });

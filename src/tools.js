@@ -1583,7 +1583,132 @@ export async function canvaFetchFile(raw) {
   throw new CanvaError('Canva’s download link redirected too many times.', 502);
 }
 
-const SERVICES = { gmail, gcal, gdrive, canva, slack, github, stripe, cloudflare, railway };
+// ───────────────────────── Texts (the owner's Google Messages bridge) ─────────────────────────
+// Both lines of the owner's Android phone (one phone, two eSIMs: a work and a personal number) through his own Google
+// Messages bridge, a separate Worker and container ("gmessages-bridge") at GMESSAGES_URL. It speaks MCP over Streamable
+// HTTP, stateless with JSON answers, so one POST of tools/call is a whole call. GMESSAGES_TOKEN (a Worker secret) is its
+// bearer token. Since v143 this replaces the Mac's Messages helper and the Google Messages browser tab.
+// The two lines must never be mixed up: a send names its line (from_line, shown on the approval card), the bridge
+// refuses a line other than the one a conversation already uses (unless switch_line), and a send into a conversation
+// names who it is with (recipient), which is checked against the conversation before anything goes out.
+export const TEXTS_TIMEOUT = 45_000; // a send waits up to 8 s for the phone; a picture can take ~15 s to fetch
+const textsLineCache = { at: 0, lines: null };
+const digits = (s) => String(s ?? '').replace(/\D/g, '').slice(-10);
+const loose = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Whether `recipient` (what the approval card showed) names this conversation: its name, or one of the other people in
+// it by name or number. A name matches whole words either way round ("Scott" ↔ "Scott Bell"); a number its last 10 digits.
+export function recipientMatches(conv, recipient) {
+  const want = loose(recipient), wantNum = digits(recipient);
+  if (!want) return false;
+  const names = [conv?.name, ...(conv?.participants || []).filter((p) => !p.is_me).map((p) => p.name)].map(loose).filter(Boolean);
+  const nums = (conv?.participants || []).filter((p) => !p.is_me).map((p) => digits(p.number)).filter((n) => n.length >= 7);
+  if (wantNum.length >= 7 && nums.includes(wantNum)) return true;
+  const words = (s) => ` ${s} `;
+  return names.some((n) => words(n).includes(words(want)) || words(want).includes(words(n)));
+}
+const texts = {
+  ready: (env) => Boolean(env.GMESSAGES_URL && env.GMESSAGES_TOKEN),
+  async call(env, tool, args = {}) {
+    let r;
+    try {
+      r = await fetch(env.GMESSAGES_URL, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${env.GMESSAGES_TOKEN}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } }),
+        signal: AbortSignal.timeout(TEXTS_TIMEOUT),
+      });
+    } catch (err) {
+      throw new ToolError(err?.name === 'TimeoutError' ? 'The Messages bridge didn’t answer in time.' : `Couldn’t reach the Messages bridge: ${clip(err?.message, 200)}`);
+    }
+    if (r.status === 401 || r.status === 403) throw new ToolError('The Messages bridge refused Atelier’s token. Put the bridge’s token in again: npx wrangler secret put GMESSAGES_TOKEN.');
+    const body = await r.text();
+    let j;
+    try { j = JSON.parse(body); } catch { throw new ToolError(`The Messages bridge answered ${r.status}: ${clip(body, 200)}`); }
+    if (j.error) throw new ToolError(`Messages bridge: ${clip(j.error.message || 'error', 400)}`);
+    const res = j.result || {};
+    const said = (res.content || []).filter((c) => c?.type === 'text').map((c) => c.text).join('\n');
+    if (res.isError) throw new ToolError(clip(said || 'The Messages bridge reported an error.', 600));
+    if (res.structuredContent) return res.structuredContent;
+    try { return JSON.parse(said); } catch { return { note: clip(said, 2000) }; }
+  },
+  // The phone's lines ([{label, number}]), for the tool descriptions. Kept 10 minutes; never fails the tool list.
+  async lines(env) {
+    if (textsLineCache.lines && Date.now() - textsLineCache.at < 600_000) return textsLineCache.lines;
+    try {
+      const s = await texts.call(env, 'gmessages_status');
+      textsLineCache.lines = Array.isArray(s.lines) ? s.lines.map((l) => ({ label: String(l.label || ''), number: String(l.number || '') })) : [];
+      textsLineCache.at = Date.now();
+    } catch { return textsLineCache.lines || []; }
+    return textsLineCache.lines;
+  },
+  tools: {
+    texts_status: {
+      label: 'Phone status', desc: 'Whether the user\'s phone is reachable for texts, and its lines (each a label and number).',
+      params: obj({}),
+      run: async (env) => texts.call(env, 'gmessages_status'),
+    },
+    texts_recent: {
+      label: 'Recent texts', desc: 'List text conversations (SMS/MMS/RCS) on the user\'s phone, newest first: conversation_id, name, participants, last message, unread, and sends_from_line (the line that conversation uses). Filter by a name or number (query), a line, or unread.',
+      params: obj({ query: S('Only conversations whose name, participant or number contains this'), line: S('Only conversations on this line (its label or number)'), unread_only: { type: 'boolean', description: 'Only unread conversations' }, limit: N('How many (default 20, max 100)'), folder: S('inbox (default), archive or spam') }),
+      run: async (env, a) => texts.call(env, 'gmessages_list_conversations', a),
+    },
+    texts_read: {
+      label: 'Read texts', desc: 'Read one text conversation, newest messages first, with who sent each (from_me is the user), attachments and the line each went out on. Page back with next_before. This does not mark it read.',
+      params: obj({ conversation_id: S('conversation_id from texts_recent'), limit: N('How many messages (default 25, max 200)'), before: S('next_before from an earlier call, to page further back') }, ['conversation_id']),
+      run: async (env, a) => texts.call(env, 'gmessages_get_messages', a),
+    },
+    texts_contacts: {
+      label: 'Search phone contacts', desc: 'Search the phone\'s contacts by name or number.',
+      params: obj({ query: S('Name or number to look for'), limit: N('Max contacts (default 25)') }),
+      run: async (env, a) => texts.call(env, 'gmessages_search_contacts', a),
+    },
+    texts_attachment: {
+      label: 'Open a text attachment', desc: 'Get download links for the photos, videos or files in one text message (links work for 15 minutes; show them to the user as links).',
+      params: obj({ conversation_id: S('Conversation id'), message_id: S('message_id from texts_read') }, ['conversation_id', 'message_id']),
+      run: async (env, a) => {
+        const r = await texts.call(env, 'gmessages_download_media', a);
+        // The bridge's own file paths are inside its container and mean nothing here: only the links.
+        return { links: r.download_links || [], expires: r.download_links_expire, note: r.note };
+      },
+    },
+    texts_mark_read: {
+      label: 'Mark texts read', desc: 'Mark a text conversation as read on the phone.',
+      params: obj({ conversation_id: S('Conversation id') }, ['conversation_id']),
+      run: async (env, a) => texts.call(env, 'gmessages_mark_read', a),
+    },
+    texts_send: {
+      write: true, label: 'Send a text',
+      desc: 'Send a text from the user\'s phone. It goes out under the user\'s own name and cannot be unsent. In an existing conversation pass conversation_id, recipient (its name as texts_recent gave it) and from_line = that conversation\'s sends_from_line. For a new conversation pass to (numbers) and from_line. Never guess a line: if the user didn\'t say and no existing conversation shows it, ask. Wording: if the user gave it, send it exactly. Otherwise read the user\'s own messages in that chat first (texts_read, from_me) and match their length, tone, capitalization, punctuation and emoji. No leading recipient name ("Scott, ..."), greeting or sign-off unless their own messages do that.',
+      params: obj({
+        conversation_id: S('Existing conversation to send into (or use to)'),
+        recipient: S('Who the conversation is with, as texts_recent named it. Required with conversation_id; checked before sending'),
+        to: { type: 'array', items: { type: 'string' }, description: 'Phone number(s) for a new conversation, e.g. +15551234567 (or use conversation_id)' },
+        from_line: S('The line to send from: its label or number, as texts_status lists it'),
+        text: S('The message, exactly as it will be sent'),
+        file_url: S('Optional https link to a file to attach (up to 25 MB)'),
+        reply_to_message_id: S('Optional message id to reply to (RCS chats only)'),
+        switch_line: { type: 'boolean', description: 'Only when the user explicitly asked to move this conversation to another line' },
+      }, ['from_line', 'text']),
+      run: async (env, a) => {
+        if (!String(a.text || '').trim() && !a.file_url) throw new ToolError('There’s nothing to send.');
+        if (!String(a.from_line || '').trim()) throw new ToolError('Say which line to send from (from_line). Nothing was sent.');
+        const hasConv = Boolean(a.conversation_id), hasTo = Array.isArray(a.to) && a.to.length > 0;
+        if (hasConv === hasTo) throw new ToolError('Give conversation_id or to, and only one of them. Nothing was sent.');
+        if (hasConv) {
+          if (!String(a.recipient || '').trim()) throw new ToolError('Say who the conversation is with (recipient). Nothing was sent.');
+          const { conversation } = await texts.call(env, 'gmessages_get_messages', { conversation_id: a.conversation_id, limit: 1 });
+          if (!recipientMatches(conversation, a.recipient)) {
+            throw new ToolError(`That conversation is with ${conversation?.name || 'someone else'}. It doesn’t match “${a.recipient}”, so nothing was sent.`);
+          }
+        }
+        const { recipient, ...rest } = a;
+        return texts.call(env, 'gmessages_send_message', rest);
+      },
+    },
+  },
+};
+
+const SERVICES = { gmail, gcal, gdrive, canva, slack, github, stripe, cloudflare, railway, texts };
 
 export async function toolStatus(env) {
   const services = {};
@@ -1595,6 +1720,7 @@ export async function toolStatus(env) {
   services.canvaAccounts = services.canvaConfigured ? await canvaAccountList(env) : [];
   services.githubAccounts = services.github ? (await tokenAccounts(env, 'github')).map(({ id, label, source }) => ({ id, label, source })) : [];
   services.cloudflareAccounts = services.cloudflare ? (await tokenAccounts(env, 'cloudflare')).map(({ id, label, source }) => ({ id, label, source })) : [];
+  services.textsLines = services.texts ? await texts.lines(env) : [];
   return services;
 }
 
@@ -1606,7 +1732,8 @@ export async function toolList(env) {
     const note = ['gmail', 'gcal', 'gdrive'].includes(name) ? ` Connected Google accounts: ${status.gmailAccounts.join(', ')} (default: ${status.gmailAccounts[0]}).`
       : name === 'canva' ? ` Connected Canva accounts: ${status.canvaAccounts.map((x) => x.label).join(', ')} (default: ${status.canvaAccounts[0]?.label}).`
       : name === 'github' ? ` Connected GitHub accounts: ${status.githubAccounts.map((x) => x.label).join(', ')}.`
-      : name === 'cloudflare' ? ` Connected Cloudflare accounts: ${status.cloudflareAccounts.map((x) => x.label).join(', ')}.` : '';
+      : name === 'cloudflare' ? ` Connected Cloudflare accounts: ${status.cloudflareAccounts.map((x) => x.label).join(', ')}.`
+      : name === 'texts' && status.textsLines.length ? ` The phone's lines: ${status.textsLines.map((l) => `${l.label} ${l.number}`).join('; ')}. Never mix them up.` : '';
     for (const [tool, t] of Object.entries(svc.tools)) {
       list.push({
         type: 'function',

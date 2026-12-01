@@ -44,6 +44,7 @@ npx wrangler secret put DEEPSEEK_API_KEY
 npx wrangler secret put META_API_KEY
 npx wrangler secret put XAI_API_KEY         # optional: xAI (Grok) chat, images and video, owner only
 npx wrangler secret put RUNWAYML_API_SECRET # optional: Runway video, owner only (+ var RUNWAY_MAX_CREDITS as a per-video cap)
+npx wrangler secret put GMESSAGES_TOKEN     # optional: texts on the owner's phone through their Google Messages bridge (var GMESSAGES_URL)
 ```
 Connected accounts use more secrets (GITHUB_TOKEN, STRIPE_API_KEY, CLOUDFLARE_API_TOKEN, RAILWAY_API_TOKEN,
 SLACK_USER_TOKEN, GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET, CANVA_CLIENT_ID + CANVA_CLIENT_SECRET) — see Settings → Connections.

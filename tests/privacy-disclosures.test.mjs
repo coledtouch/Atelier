@@ -50,7 +50,7 @@ test('Canva and its scopes are disclosed, and the terms name Google and Canva', 
   const canva = /<li><b>Canva<\/b>([\s\S]*?)<\/li>/.exec(PRIVACY)?.[1];
   assert.ok(canva, 'a Canva item under Connected accounts');
   for (const s of canvaScopes()) assert.ok(canva.includes(`<code>${s}</code>`), `Canva scope ${s}`);
-  assert.match(PRIVACY, /<tr><td>Google \(Gmail, Calendar, Drive, Photos\), Canva, Slack, GitHub, Stripe, Cloudflare, Railway<\/td>/);
+  assert.match(PRIVACY, /<tr><td>Google \(Gmail, Calendar, Drive, Photos\), Canva, Slack, GitHub, Stripe, Cloudflare, Railway, Google Messages<\/td>/);
   assert.match(PRIVACY, /<b>Disconnect Canva:<\/b>/);
   assert.match(TOS, /work with accounts you connect: Google \(Gmail, Calendar, Drive and Photos\), Canva and Slack\. It can also work with GitHub, Stripe, Cloudflare and Railway/);
   assert.match(TOS, /Testers cannot connect accounts \(such as Google, Canva or Slack\)/);

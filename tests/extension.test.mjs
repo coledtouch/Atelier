@@ -1064,8 +1064,8 @@ test('confirm page: the tick is sent only with an Allow, and the page carries th
   assert.match(js, /port\.postMessage\(\{ answer: choice, \.\.\.\(always \? \{ always: true \} : \{\}\) \}\)/);
 });
 
-test('manifest: version 1.4.11, a description Chrome accepts, and a Chrome new enough for the worker keep-alives', () => {
-  assert.equal(SOURCE_MANIFEST.version, '1.4.11');
+test('manifest: version 1.4.12, a description Chrome accepts, and a Chrome new enough for the worker keep-alives', () => {
+  assert.equal(SOURCE_MANIFEST.version, '1.4.12');
   assert.ok(SOURCE_MANIFEST.description.length <= 132);
   assert.ok(Number(SOURCE_MANIFEST.minimum_chrome_version) >= 116);
 });
@@ -1078,8 +1078,8 @@ test('the app asks for the extension build it ships: MIN_EXT is the manifest ver
   const min = /const MIN_EXT = '([\d.]+)';/.exec(APP)?.[1];
   assert.equal(min, SOURCE_MANIFEST.version, 'public/app.js MIN_EXT = extension/manifest.json version');
   const olderExt = new Function(`const MIN_EXT = '${min}'; return ${/\nconst olderExt = ([^\n]+);\n/.exec(APP)[1]};`)();
-  for (const v of ['1.4.10', '1.4.9', '1.4.8', '1.4.7', '1.4.6', '1.4.5', '1.4.4', '1.4.3', '1.4.2', '1.4.0', '1.3.10', '1.3.4', '1.3.3', '1.3.2', '1.3.1', '1.2.9', '0.9', '', null, undefined, '1.3', 'x']) assert.equal(olderExt(v), true, String(v));
-  for (const v of [min, '1.4.11', '1.5.0', '1.10.0', '2.0.0']) assert.equal(olderExt(v), false, v);
+  for (const v of ['1.4.11', '1.4.10', '1.4.9', '1.4.8', '1.4.7', '1.4.6', '1.4.5', '1.4.4', '1.4.3', '1.4.2', '1.4.0', '1.3.10', '1.3.4', '1.3.3', '1.3.2', '1.3.1', '1.2.9', '0.9', '', null, undefined, '1.3', 'x']) assert.equal(olderExt(v), true, String(v));
+  for (const v of [min, '1.4.12', '1.5.0', '1.10.0', '2.0.0']) assert.equal(olderExt(v), false, v);
   assert.match(APP, /if \(olderExt\(d\.version\)\) setTimeout\(\(\) => toast\(`Atelier Browser has an update \(v\$\{MIN_EXT\}\)/);
 });
 
@@ -1092,7 +1092,7 @@ test('the production pack drops localhost everywhere; the dev pack keeps it; bot
   const prod = packExtension();
   const files = unzipSync(prod.zip);
   const manifest = JSON.parse(strFromU8(files['manifest.json']));
-  assert.equal(manifest.version, '1.4.11');
+  assert.equal(manifest.version, '1.4.12');
   assert.deepEqual(manifest.content_scripts.map((c) => c.matches), [['https://atelier.ciprari.ai/*']]);
   assert.deepEqual(manifest.host_permissions, ['<all_urls>']);
   assert.ok(!/localhost|127\.0\.0\.1/.test(strFromU8(files['manifest.json'])));
@@ -1101,7 +1101,7 @@ test('the production pack drops localhost everywhere; the dev pack keeps it; bot
 
   const dev = packExtension({ dev: true });
   assert.deepEqual(dev.manifest.content_scripts[0].matches, ['https://atelier.ciprari.ai/*', 'http://localhost:8787/*']);
-  assert.equal(dev.manifest.version, '1.4.11');
+  assert.equal(dev.manifest.version, '1.4.12');
   assert.deepEqual(SOURCE_MANIFEST.content_scripts[0].matches, dev.manifest.content_scripts[0].matches, 'the source keeps localhost for Load unpacked');
 });
 
@@ -1425,121 +1425,7 @@ test('sign-in: the relay can ask for it; the manifest asks for debugger; the win
   assert.match(CONFIRM_JS, /Atelier never sees it\./);
 });
 
-// ── 1.4.0: Messages on a Mac, through the Atelier Messages helper ──
-test('messages: reads go straight to the helper with their limits clamped; an unknown op and a missing chat are refused', async () => {
-  const h = loadBackground();
-  assert.ok((await h.local('messages', { op: 'recent', limit: 900 })).ok);
-  assert.ok((await h.local('messages', { op: 'read', chat: 'iMessage;-;+16175550142', limit: 0 })).ok);
-  assert.deepEqual(h.native, [['ai.ciprari.atelier.messages', { op: 'recent', limit: 50 }], ['ai.ciprari.atelier.messages', { op: 'read', chat: 'iMessage;-;+16175550142', limit: 1 }]]);
-  assert.match((await h.local('messages', { op: 'read' })).error, /Pass chat/);
-  assert.match((await h.local('messages', { op: 'delete' })).error, /Unknown Messages action/);
-  assert.equal(h.native.length, 2);
-});
-
-test('messages: a send needs the owner’s OK in Atelier, then this computer’s Allow, before the helper is called', async () => {
-  const h = loadBackground();
-  assert.match((await h.local('messages', { op: 'send', to: '+16175550142', text: 'On my way' })).error, /needs the user’s approval/);
-  assert.equal(h.native.length, 0);
-  const reply = h.local('messages', { op: 'send', to: '+16175550142', text: 'On my way' }, APP, { approved: true });
-  await until(() => h.windows.length === 1, 'the confirmation window');
-  const page = confirmPage(h);
-  assert.equal(page.info.action, 'sms');
-  assert.equal(page.info.element.label, '+16175550142');
-  assert.equal(page.info.text, 'On my way');
-  page.send({ answer: 'allow' });
-  const r = await reply;
-  assert.ok(r.ok, r.error);
-  assert.deepEqual(h.native, [['ai.ciprari.atelier.messages', { op: 'send', to: '+16175550142', text: 'On my way' }]]);
-});
-
-test('messages: a Deny sends nothing; with "Don’t ask again" an approved send runs with no window; a blank or long text is refused', async () => {
-  const h = loadBackground();
-  const reply = h.local('messages', { op: 'send', to: '+16175550142', text: 'hi' }, APP, { approved: true });
-  await until(() => h.windows.length === 1, 'the confirmation window');
-  confirmPage(h).send({ answer: 'deny' });
-  assert.match((await reply).error, /declined this text message.*nothing was sent/);
-  assert.equal(h.native.length, 0);
-  const quiet = loadBackground({ storage: { noAsk: true } });
-  assert.ok((await quiet.local('messages', { op: 'send', to: 'pat@example.com', text: 'hi' }, APP, { approved: true })).ok);
-  assert.equal(quiet.windows.length, 0);
-  assert.equal(quiet.native.length, 1);
-  assert.match((await quiet.local('messages', { op: 'send', to: 'pat@example.com', text: '  ' }, APP, { approved: true })).error, /Pass to/);
-  assert.match((await quiet.local('messages', { op: 'send', to: 'pat@example.com', text: 'x'.repeat(2001) }, APP, { approved: true })).error, /over 2000/);
-  assert.equal(quiet.native.length, 1);
-});
-
-test('messages: no helper → how to set it up; a helper error passes through; status names the id and the helper on a Mac only', async () => {
-  const h = loadBackground();
-  h.nativeMissing = true;
-  assert.match((await h.local('messages', { op: 'recent' })).error, /Set up Messages/);
-  h.nativeMissing = false;
-  h.nativeReply = () => ({ ok: false, error: 'Chrome can’t read Messages yet. Give Google Chrome Full Disk Access.' });
-  assert.match((await h.local('messages', { op: 'recent' })).error, /Full Disk Access/);
-  h.nativeReply = null;
-  const pc = (await h.local('status', {})).result;
-  assert.equal(pc.mac, false); assert.equal(pc.messages, false); assert.equal(pc.id, EXT_ID);
-  const before = h.native.length;
-  assert.equal(h.native.length, before, 'no helper call off a Mac');
-  h.os = 'mac';
-  const mac = (await h.local('status', {})).result;
-  assert.equal(mac.mac, true); assert.equal(mac.messages, true);
-  assert.deepEqual(h.native.at(-1), ['ai.ciprari.atelier.messages', { op: 'ping' }]);
-});
-
-test('messages: the relay may carry it; the manifest asks for nativeMessaging; the window says what is sent', () => {
-  const h = loadBackground();
-  assert.ok(h.run('REMOTE_COMMANDS').includes('messages'));
-  assert.ok(SOURCE_MANIFEST.permissions.includes('nativeMessaging'));
-  assert.match(CONFIRM_JS, /Allow Atelier to send a text\?/);
-  assert.match(CONFIRM_JS, /if \(typing \|\| texting \|\| \(linked && i\.text\)\) \{/);
-});
-
 // ── 1.4.1: fixes from the v114 review ──
-// tools #7: a helper that hadn't answered in 30 s read as "didn't answer", and the text still went out once the owner
-// answered macOS's prompt. The agent, told it had failed, sent it again.
-test('messages: a send that gets no answer from the helper says the outcome isn’t known; a helper that never ran sent nothing', async () => {
-  const send = (h) => h.local('messages', { op: 'send', to: '+16175550142', text: 'On my way' }, APP, { approved: true });
-  const h = loadBackground({ storage: { noAsk: true } });
-  assert.equal(h.run('TIMING.helper'), 30_000);
-  h.run('TIMING.helper = 30');
-  h.nativeReply = () => new Promise(() => {}); // osascript sits on macOS's "Chrome wants to control Messages" prompt
-  assert.deepEqual(await send(h), { ok: false, error: 'The Messages helper didn’t answer in time, so it isn’t known whether the text was sent. Check Messages before trying again.' });
-  // a read with no answer is a plain failure: nothing can have gone out
-  assert.deepEqual(await h.local('messages', { op: 'recent' }), { ok: false, error: 'The Messages helper on this computer didn’t answer.' });
-  // the helper ran and went away before it answered: it may have sent first
-  for (const died of ['Native host has exited.', 'Error when communicating with the native messaging host.']) {
-    h.nativeReply = () => { throw new Error(died); };
-    assert.deepEqual(await send(h), { ok: false, error: 'The Messages helper stopped before it answered, so it isn’t known whether the text was sent. Check Messages before trying again.' }, died);
-  }
-  // it never started: nothing was sent, and the note says how to set it up
-  for (const never of ['Specified native messaging host not found.', 'Access to the specified native messaging host is forbidden.', 'Failed to start native messaging host.']) {
-    h.nativeReply = () => { throw new Error(never); };
-    assert.match((await send(h)).error, /^Messages isn’t set up on this computer\./, never);
-  }
-  // the helper's own answer is passed on as it is: it knows whether it sent
-  h.nativeReply = () => ({ ok: false, error: 'Chrome can’t control Messages yet. Allow it in System Settings → Privacy & Security → Automation, then try again.' });
-  assert.match((await send(h)).error, /^Chrome can’t control Messages yet\./);
-  // reads keep the notes they had
-  h.nativeReply = () => { throw new Error('Error when communicating with the native messaging host.'); };
-  assert.match((await h.local('messages', { op: 'recent' })).error, /Set up Messages/);
-  h.nativeReply = () => { throw new Error('Native host has exited.'); };
-  assert.equal((await h.local('messages', { op: 'read', chat: 'x' })).error, 'Native host has exited.');
-});
-
-test('messages: a send fits inside the time the relay and the Atelier tab give it (the confirmation, then the helper)', () => {
-  const worst = loadBackground().run('TIMING.confirm + TIMING.helper');
-  assert.equal(worst, 75_000);
-  const relay = readFileSync(new URL('../src/relay.js', import.meta.url), 'utf8');
-  assert.ok(Number(/const COMMAND_TIMEOUT_MS = ([\d_]+);/.exec(relay)[1].replace(/_/g, '')) > worst, 'the relay waits longer than a send can take');
-  // The Atelier tab on this computer (public/app.js): with less than that, "The browser took too long to respond" could
-  // be said of a text that then goes out.
-  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  const limit = /extCall\(step\.name\.startsWith\('personal_texts_'\) \? 'gmessages' : 'messages', \{ \.\.\.step\.args, op: step\.name\.replace\(\/\^\(messages\|personal_texts\)_\/, ''\) \}, ([^\n]+?), step\.write \|\| step\.confirm === true \|\| step\.auto === true\)/.exec(app)?.[1];
-  assert.ok(limit, 'app.js runs a Messages step through extCall with a time limit');
-  const given = new Function('step', `return ${limit};`)({ name: 'messages_send', write: true });
-  assert.ok(given > worst, `public/app.js gives messages_send ${given} ms, and a send can take ${worst} ms`);
-});
-
 // tools #8: the tab was closed on the line after the read, so a page Chrome won't let an extension read left it open.
 test('reading a page by its address always closes the tab it opened, and never a tab that was already open', async () => {
   const h = loadBackground({ pages: { 7: repoPage() } });
@@ -1615,18 +1501,17 @@ test('confirm page: "Don’t ask again" takes no tick before Allow can be chosen
   assert.match(CONFIRM_HTML, /\.always:has\(input\[aria-disabled="true"\]\) \{ opacity: \.45; cursor: default; \}/);
 });
 
-test('confirm page: the box names everything it covers, and a text message is headed "Text to send"', () => {
-  assert.match(CONFIRM_HTML, /<span>Don’t ask again on this computer\. Atelier then clicks, types, signs in, sends texts and acts on LinkedIn here without this window\. Turn it back on in Atelier’s Settings, under Connections\.<\/span>/);
-  // what it covers is what the worker lets through with no window: the five actions that ask (LinkedIn since 1.4.9)
-  for (const action of ['click', 'type', 'signin', 'sms', 'linkedin']) assert.match(BACKGROUND, new RegExp(`confirmFirst\\('${action}', `), action);
-  assert.equal(new Set(BACKGROUND.match(/confirmFirst\('\w+'/g)).size, 5, 'a sixth kind of request would need the wording changed');
-  assert.equal(BACKGROUND.match(/confirmFirst\('sms', /g).length, 2, 'a text from the Mac, and one through Google Messages (1.4.6)');
+test('confirm page: the box names everything it covers; texts no longer ask here (1.4.12)', () => {
+  assert.match(CONFIRM_HTML, /<span>Don’t ask again on this computer\. Atelier then clicks, types, signs in and acts on LinkedIn here without this window\. Turn it back on in Atelier’s Settings, under Connections\.<\/span>/);
+  // what it covers is what the worker lets through with no window: the four actions that ask (LinkedIn since 1.4.9)
+  for (const action of ['click', 'type', 'signin', 'linkedin']) assert.match(BACKGROUND, new RegExp(`confirmFirst\\('${action}', `), action);
+  assert.equal(new Set(BACKGROUND.match(/confirmFirst\('\w+'/g)).size, 4, 'a fifth kind of request would need the wording changed');
+  // v143: texts go through the owner's Google Messages bridge, never this extension.
+  assert.doesNotMatch(BACKGROUND, /'sms'|sendNativeMessage|gmessages|messages\.google\.com/);
+  assert.doesNotMatch(CONFIRM_JS, /texting|'sms'/);
+  assert.ok(!SOURCE_MANIFEST.permissions.includes('nativeMessaging'));
+  assert.ok(!BACKGROUND.includes("'messages', 'gmessages'"), 'the relay carries no texts');
   assert.match(CONFIRM_HTML, /<h2 id="typedTitle">Text to type<\/h2>/);
-  const texting = loadConfirmPage();
-  texting.deliver({ info: { action: 'sms', via: 'local', submit: false, text: 'On my way', more: 0, element: { tag: 'message', type: '', label: '+16175550142' }, page: { title: 'Messages', url: '' }, expiresAt: Date.now() + 45_000 } });
-  assert.equal(texting.els.typedTitle.textContent, 'Text to send');
-  assert.equal(texting.els.text.textContent, 'On my way');
-  assert.equal(texting.els.typed.hidden, false);
   const typing = loadConfirmPage();
   typing.deliver({ info: { ...INFO, expiresAt: Date.now() + 45_000 } });
   assert.equal(typing.els.typedTitle.textContent, 'Text to type');
@@ -1745,59 +1630,9 @@ test('sign-in 1.4.5: what Chrome filled by itself stays only when it is the acco
 test('app 1.4.5: browser_signin’s account is the user’s own word, a sign-in step gets 90 s, and the card says to pick', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /account: \{ type: 'string', description: 'The saved user name or email the user asked for, in their own words\. Never guess one: leave it out, and the user picks from Chrome’s list\.' \}/);
-  assert.match(app, /const MIN_EXT = '1\.4\.11';/);
+  assert.match(app, /const MIN_EXT = '1\.4\.12';/);
   assert.match(app, /step\.name === 'browser_signin' \? 90000 : 60000/);
   assert.match(app, /If Chrome doesn’t fill it, click the user name field on that tab and pick your login\./);
-});
-
-test('personal texts (v132): every step reaches the Google Messages page, even one that sends no value', async () => {
-  const gm = { title: 'Messages', url: 'https://messages.google.com/web/conversations', document: { querySelectorAll: () => [], querySelector: () => null } };
-  const h = loadBackground({ pages: { 7: gm } });
-  assert.deepEqual(await h.local('gmessages', { op: 'recent' }), { ok: true, result: { conversations: [] } });
-  const sent = h.injected.filter((c) => c.func === 'pageGMessages');
-  assert.deepEqual(sent.map((c) => c.args[0]), ['state', 'recent']);
-  assert.equal(JSON.stringify(sent[0].args[1]), '{}', 'state goes with an empty value, not undefined');
-});
-
-// A Google Messages tab: its conversation list shows once `loaded` (a reloaded page fills it in a moment later).
-function gmPage({ discarded = false, hold = null, paired = true } = {}) {
-  const row = { getAttribute: (n) => ({ href: '/web/conversations/CgAAA111', 'data-e2e-is-unread': 'false' })[n] ?? null, querySelector: (sel) => (sel === '[data-e2e-conversation-name]' ? { innerText: 'Pat Example' } : null) };
-  const page = { title: 'Messages', url: `https://messages.google.com/web/${paired ? 'conversations' : 'welcome'}`, discarded, hold, loaded: !discarded && !hold };
-  page.document = { querySelectorAll: (sel) => (sel === 'a[data-e2e-conversation]' && page.loaded ? [row] : []), querySelector: () => null };
-  page.onReload = () => { setTimeout(() => { page.loaded = true; }, 30); };
-  return page;
-}
-
-test('personal texts (1.4.8): a tab Chrome put to sleep is woken with a reload, then read', async () => {
-  const gm = gmPage({ discarded: true });
-  const h = loadBackground({ pages: { 7: gm } });
-  h.run('TIMING.poll = 5; TIMING.wake = 500');
-  const got = await h.local('gmessages', { op: 'recent' });
-  assert.equal(got.ok, true, got.error);
-  assert.deepEqual(got.result.conversations.map((c) => c.name), ['Pat Example'], 'read after its list showed again');
-  assert.deepEqual(h.reloads, [7], 'one reload');
-  assert.ok(h.tabUpdates.some(([id, p]) => id === 7 && p.autoDiscardable === false), 'and Chrome is told not to discard it again');
-});
-
-test('personal texts (1.4.8): a tab that stopped answering is reloaded; an awake one never is', async () => {
-  const frozen = gmPage({ hold: new Promise(() => {}) });
-  const h = loadBackground({ pages: { 7: frozen } });
-  h.run('TIMING.poll = 5; TIMING.read = 40; TIMING.wake = 500');
-  const got = await h.local('gmessages', { op: 'recent' });
-  assert.equal(got.ok, true, got.error);
-  assert.deepEqual(h.reloads, [7]);
-  const awake = loadBackground({ pages: { 7: gmPage() } });
-  assert.equal((await awake.local('gmessages', { op: 'recent' })).ok, true);
-  assert.deepEqual(awake.reloads, [], 'a tab that answers keeps what’s on it');
-  assert.ok(awake.tabUpdates.some(([id, p]) => id === 7 && p.autoDiscardable === false));
-});
-
-test('personal texts (1.4.8): a woken tab that turns out unpaired says so', async () => {
-  const h = loadBackground({ pages: { 7: gmPage({ discarded: true }) } });
-  h.run('TIMING.poll = 5; TIMING.wake = 500');
-  h.pages[7].onReload = () => { h.pages[7].url = 'https://messages.google.com/web/welcome'; };
-  const got = await h.local('gmessages', { op: 'recent' });
-  assert.match(got.error, /^Google Messages isn’t paired in this browser/);
 });
 
 // v142 (1.4.11): the daily LinkedIn reminder. A notification on this computer at the owner's time; its tap opens

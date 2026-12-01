@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Atelier Browser",
-  "version": "1.4.11",
+  "version": "1.4.12",
   "minimum_chrome_version": "116",
   "description": "Lets your Atelier assistant, on this computer or your phone, read pages, and click or type once you confirm it here.",
   "icons": {
@@ -23,8 +23,7 @@
     "storage",
     "alarms",
     "notifications",
-    "debugger",
-    "nativeMessaging"
+    "debugger"
   ],
   "host_permissions": [
     "<all_urls>"
