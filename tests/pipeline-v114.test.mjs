@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
-test('pipeline #3: npm run check parses every script that ships (the app, the Mac helper, the Worker, the extension)', () => {
+test('pipeline #3: npm run check parses every script that ships (the app, the Worker, the extension)', () => {
   const check = JSON.parse(read('package.json')).scripts.check;
-  const shipped = ['public', 'public/mac', 'src', 'src/tester', 'extension'].flatMap((dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`));
-  assert.ok(shipped.length >= 63, `found ${shipped.length} scripts`);
+  const shipped = ['public', 'src', 'src/tester', 'extension'].flatMap((dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`));
+  assert.ok(shipped.length >= 62, `found ${shipped.length} scripts`);
   const missing = shipped.filter((f) => !check.split(' && ').includes(`node --check ${f}`));
   assert.deepEqual(missing, [], 'a new module is added to scripts.check in package.json');
   // Nothing vendored (minified third-party builds are not ours to parse), and every name on the line exists.
