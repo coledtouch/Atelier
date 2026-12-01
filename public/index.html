@@ -396,10 +396,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app.css?v=142" />
-  <link rel="stylesheet" href="/studio.css?v=142" />
-  <link rel="stylesheet" href="/feedback.css?v=142" />
-  <link rel="stylesheet" href="/remix.css?v=142" />
+  <link rel="stylesheet" href="/app.css?v=143" />
+  <link rel="stylesheet" href="/studio.css?v=143" />
+  <link rel="stylesheet" href="/feedback.css?v=143" />
+  <link rel="stylesheet" href="/remix.css?v=143" />
 </head>
 <body data-mode="ask">
   <a class="skip-link" href="#input">Skip to prompt</a>
@@ -652,10 +652,24 @@
       <div class="sheet-scroll" id="settingsScroll">
         <section class="field-group">
           <h4 id="themeLabel">Appearance</h4>
-          <div class="seg" id="themeSeg" role="radiogroup" aria-labelledby="themeLabel">
-            <label><input type="radio" name="theme" value="auto" /> <span>Auto</span></label>
-            <label><input type="radio" name="theme" value="dark" /> <span>Dark</span></label>
-            <label><input type="radio" name="theme" value="light" /> <span>Paper</span></label>
+          <div class="theme-grid" id="themeSeg" role="radiogroup" aria-labelledby="themeLabel">
+            <label class="theme-card" data-theme-card="auto"><input type="radio" name="theme" value="auto" /><span><i class="theme-swatch" aria-hidden="true"><b></b><b></b><b></b></i><strong>Auto</strong><small>Darkroom or Paper, with your device</small></span></label>
+            <label class="theme-card" data-theme-card="dark"><input type="radio" name="theme" value="dark" /><span><i class="theme-swatch" aria-hidden="true"><b></b><b></b><b></b></i><strong>Darkroom</strong><small>Warm black, paper ink</small></span></label>
+            <label class="theme-card" data-theme-card="light"><input type="radio" name="theme" value="light" /><span><i class="theme-swatch" aria-hidden="true"><b></b><b></b><b></b></i><strong>Paper</strong><small>Light, like newsprint</small></span></label>
+            <label class="theme-card" data-theme-card="mainframe"><input type="radio" name="theme" value="mainframe" /><span><i class="theme-swatch" aria-hidden="true"><b></b><b></b><b></b></i><strong>Mainframe</strong><small>Green phosphor terminal</small></span></label>
+            <label class="theme-card" data-theme-card="amber"><input type="radio" name="theme" value="amber" /><span><i class="theme-swatch" aria-hidden="true"><b></b><b></b><b></b></i><strong>Amber</strong><small>Vintage amber CRT</small></span></label>
+            <label class="theme-card" data-theme-card="neon"><input type="radio" name="theme" value="neon" /><span><i class="theme-swatch" aria-hidden="true"><b></b><b></b><b></b></i><strong>Neon</strong><small>Cyberpunk violet night</small></span></label>
+            <label class="theme-card" data-theme-card="midnight"><input type="radio" name="theme" value="midnight" /><span><i class="theme-swatch" aria-hidden="true"><b></b><b></b><b></b></i><strong>Midnight</strong><small>Cool steel blue</small></span></label>
+          </div>
+          <p class="sublabel" id="accentLabel">Primary color <small id="accentName"></small></p>
+          <div class="accent-row" id="accentSeg" role="radiogroup" aria-labelledby="accentLabel">
+            <label class="accent-dot" title="By mode"><input type="radio" name="accent" value="" aria-label="By mode" /><span style="--dot:conic-gradient(var(--p-ask), var(--p-code), var(--p-build), var(--p-video), var(--p-image), var(--p-ideas), var(--p-ask))"></span></label>
+            <label class="accent-dot" title="Lime"><input type="radio" name="accent" value="ask" aria-label="Lime" /><span style="--dot:var(--p-ask)"></span></label>
+            <label class="accent-dot" title="Teal"><input type="radio" name="accent" value="code" aria-label="Teal" /><span style="--dot:var(--p-code)"></span></label>
+            <label class="accent-dot" title="Orange"><input type="radio" name="accent" value="image" aria-label="Orange" /><span style="--dot:var(--p-image)"></span></label>
+            <label class="accent-dot" title="Pink"><input type="radio" name="accent" value="video" aria-label="Pink" /><span style="--dot:var(--p-video)"></span></label>
+            <label class="accent-dot" title="Gold"><input type="radio" name="accent" value="ideas" aria-label="Gold" /><span style="--dot:var(--p-ideas)"></span></label>
+            <label class="accent-dot" title="Indigo"><input type="radio" name="accent" value="build" aria-label="Indigo" /><span style="--dot:var(--p-build)"></span></label>
           </div>
         </section>
         <section class="field-group">
@@ -945,6 +959,6 @@
   <script src="/vendor/marked.js"></script>
   <script src="/vendor/purify.js"></script>
   <script src="/vendor/highlight.js"></script>
-  <script src="/app.js?v=142" type="module"></script>
+  <script src="/app.js?v=143" type="module"></script>
 </body>
 </html>

@@ -75,7 +75,7 @@
    and --bg-3; --ink-3 also on a panel or chip over --bg-2 (--surface-2), and a mode colour also on its own 13% tint over
    --bg-2 (.mode-ink, .chip.on). tests/ui-v114.test.mjs recomputes every pair. */
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
+  :root:not([data-theme]) {
     --bg: #f3eee3; --bg-2: #ebe5d7; --bg-3: #e2dbcb;
     --surface: rgba(40, 30, 10, 0.035); --surface-2: rgba(40, 30, 10, 0.06);
     --line: rgba(40, 30, 10, 0.1); --line-2: rgba(40, 30, 10, 0.2);
@@ -94,6 +94,65 @@
   --c-ask: #406500; --c-code: #08665a; --c-image: #9e3a17; --c-video: #a72459; --c-ideas: #7b5300; --c-build: #394ec6;
   color-scheme: light;
 }
+
+/* Studio themes (Settings → Appearance). Each is dark and holds a full set of surface, ink and mode tokens; every text
+   token reads at 4.5:1 or more on --bg, --bg-2 and --bg-3, and on its own selected tint (tests/themes.test.mjs).
+   Mainframe and Amber set the whole app in the mono face, like a terminal; Neon sets its headlines in it. */
+:root[data-theme='mainframe'] {
+  --serif: var(--mono); --sans: var(--mono);
+  --bg: #030a05; --bg-2: #07120a; --bg-3: #0c1a10;
+  --surface: rgba(120, 255, 160, 0.035); --surface-2: rgba(120, 255, 160, 0.065);
+  --line: rgba(120, 255, 160, 0.11); --line-2: rgba(120, 255, 160, 0.22);
+  --ink: #b8f7c6; --ink-2: #86c998; --ink-3: #76b688; --on-accent: #030a05;
+  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  --c-ask: #39ff6a; --c-code: #3ff0e0; --c-image: #ffb000; --c-video: #ff6b95; --c-ideas: #e8ff4a; --c-build: #86abff;
+  color-scheme: dark;
+}
+:root[data-theme='amber'] {
+  --serif: var(--mono); --sans: var(--mono);
+  --bg: #0d0903; --bg-2: #151006; --bg-3: #1d1609;
+  --surface: rgba(255, 190, 90, 0.035); --surface-2: rgba(255, 190, 90, 0.065);
+  --line: rgba(255, 200, 120, 0.11); --line-2: rgba(255, 200, 120, 0.22);
+  --ink: #ffd79a; --ink-2: #d1a25e; --ink-3: #bf9152; --on-accent: #0d0903;
+  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  --c-ask: #ffb000; --c-code: #ffd36b; --c-image: #ff8a3d; --c-video: #ff7070; --c-ideas: #f2e86d; --c-build: #e8b98a;
+  color-scheme: dark;
+}
+:root[data-theme='neon'] {
+  --serif: var(--mono);
+  --bg: #07061a; --bg-2: #0d0b24; --bg-3: #151233;
+  --surface: rgba(170, 150, 255, 0.04); --surface-2: rgba(170, 150, 255, 0.075);
+  --line: rgba(190, 175, 255, 0.12); --line-2: rgba(190, 175, 255, 0.24);
+  --ink: #ece9ff; --ink-2: #aca6dc; --ink-3: #9a94cc; --on-accent: #07061a;
+  --shadow: 0 30px 80px -30px rgba(0, 0, 10, 0.8);
+  --c-ask: #00f0ff; --c-code: #39ff9e; --c-image: #ff8a3d; --c-video: #ff4fdc; --c-ideas: #f8ff3a; --c-build: #a88bff;
+  color-scheme: dark;
+}
+:root[data-theme='midnight'] {
+  --bg: #0a0f16; --bg-2: #0f161f; --bg-3: #151e2a;
+  --surface: rgba(180, 210, 255, 0.035); --surface-2: rgba(180, 210, 255, 0.065);
+  --line: rgba(190, 215, 245, 0.1); --line-2: rgba(190, 215, 245, 0.2);
+  --ink: #e3ecf5; --ink-2: #a3b3c5; --ink-3: #91a3b7; --on-accent: #0a0f16;
+  --shadow: 0 30px 80px -30px rgba(0, 5, 15, 0.75);
+  --c-ask: #7ee0ff; --c-code: #5ef2c4; --c-image: #ff9a6b; --c-video: #ff85bc; --c-ideas: #ffd36e; --c-build: #a7b4ff;
+  color-scheme: dark;
+}
+/* CRT scanlines in place of film grain for the two terminal themes. */
+:root:is([data-theme='mainframe'], [data-theme='amber']) .grain {
+  inset: 0; opacity: 0.18; mix-blend-mode: normal;
+  background-image: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0 1px, transparent 1px 3px);
+}
+
+/* Primary color (Settings → Appearance): one mode's color, in the current theme's shade of it, for every mode. With
+   none chosen each mode keeps its own. It is set on body, not :root, so :root keeps the theme's own six (--p-*) for the
+   swatches that offer them. */
+:root { --p-ask: var(--c-ask); --p-code: var(--c-code); --p-image: var(--c-image); --p-video: var(--c-video); --p-ideas: var(--c-ideas); --p-build: var(--c-build); }
+html[data-accent='ask'] body { --c-code: var(--c-ask); --c-image: var(--c-ask); --c-video: var(--c-ask); --c-ideas: var(--c-ask); --c-build: var(--c-ask); --accent: var(--c-ask); }
+html[data-accent='code'] body { --c-ask: var(--c-code); --c-image: var(--c-code); --c-video: var(--c-code); --c-ideas: var(--c-code); --c-build: var(--c-code); --accent: var(--c-code); }
+html[data-accent='image'] body { --c-ask: var(--c-image); --c-code: var(--c-image); --c-video: var(--c-image); --c-ideas: var(--c-image); --c-build: var(--c-image); --accent: var(--c-image); }
+html[data-accent='video'] body { --c-ask: var(--c-video); --c-code: var(--c-video); --c-image: var(--c-video); --c-ideas: var(--c-video); --c-build: var(--c-video); --accent: var(--c-video); }
+html[data-accent='ideas'] body { --c-ask: var(--c-ideas); --c-code: var(--c-ideas); --c-image: var(--c-ideas); --c-video: var(--c-ideas); --c-build: var(--c-ideas); --accent: var(--c-ideas); }
+html[data-accent='build'] body { --c-ask: var(--c-build); --c-code: var(--c-build); --c-image: var(--c-build); --c-video: var(--c-build); --c-ideas: var(--c-build); --accent: var(--c-build); }
 
 [data-mode='ask'], [data-kind='ask'] { --accent: var(--c-ask); }
 [data-mode='code'], [data-kind='code'] { --accent: var(--c-code); }
@@ -162,7 +221,7 @@ body.overlay-open .top, body:has(dialog[open]) .top { -webkit-app-region: no-dra
 }
 /* the cream mark fades into the Paper background: give it its dark app-icon tile there */
 :root[data-theme='light'] :is(.brand-mark, .ob-mark) { background: #0e0d0b url('/icons/atelier-v2-192.png') center / 124% no-repeat; }
-@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) :is(.brand-mark, .ob-mark) { background: #0e0d0b url('/icons/atelier-v2-192.png') center / 124% no-repeat; } }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) :is(.brand-mark, .ob-mark) { background: #0e0d0b url('/icons/atelier-v2-192.png') center / 124% no-repeat; } }
 body.busy .brand-mark { animation: pulse 1.6s ease-in-out infinite; }
 .top-right { display: flex; align-items: center; gap: 4px; }
 .icon-btn {
@@ -813,6 +872,37 @@ dialog::backdrop { background: rgba(5, 5, 4, 0.6); backdrop-filter: blur(6px); }
 .model-grid .field > span { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
 .model-grid .field > span i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .model-grid .field input { font-family: var(--mono); font-size: 12.5px; line-height: normal; }
+/* Settings → Appearance: a card per theme (its own colours, whatever theme is on) and a dot per primary color. */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.theme-card { position: relative; }
+.theme-card input, .accent-dot input { position: absolute; opacity: 0; pointer-events: none; }
+.theme-card > span { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 58px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.theme-card > span:hover { border-color: var(--line-2); }
+.theme-card input:checked + span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
+.theme-card input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-card strong { font: 600 13.5px/1.2 var(--sans); color: var(--ink); }
+.theme-card small { grid-column: 2; font: 400 11.5px/1.3 var(--sans); color: var(--ink-3); }
+.theme-swatch { grid-row: 1 / 3; display: flex; align-items: flex-end; gap: 3px; width: 38px; height: 38px; padding: 6px; border-radius: 9px; background: var(--sw-bg); border: 1px solid rgba(128, 128, 128, 0.28); }
+.theme-swatch b { flex: 1; border-radius: 2px; }
+.theme-swatch b:nth-child(1) { height: 100%; background: var(--sw-1); }
+.theme-swatch b:nth-child(2) { height: 65%; background: var(--sw-2); }
+.theme-swatch b:nth-child(3) { height: 40%; background: var(--sw-3); }
+[data-theme-card='auto'] .theme-swatch { background: linear-gradient(135deg, #0e0d0b 50%, #f3eee3 50%); --sw-1: #c8f25a; --sw-2: #ff8a5b; --sw-3: #394ec6; }
+[data-theme-card='dark'] .theme-swatch { --sw-bg: #0e0d0b; --sw-1: #c8f25a; --sw-2: #ff8a5b; --sw-3: #9fb0ff; }
+[data-theme-card='light'] .theme-swatch { --sw-bg: #f3eee3; --sw-1: #406500; --sw-2: #9e3a17; --sw-3: #394ec6; }
+[data-theme-card='mainframe'] .theme-swatch { --sw-bg: #030a05; --sw-1: #39ff6a; --sw-2: #3ff0e0; --sw-3: #ffb000; }
+[data-theme-card='amber'] .theme-swatch { --sw-bg: #0d0903; --sw-1: #ffb000; --sw-2: #ff8a3d; --sw-3: #ffd36b; }
+[data-theme-card='neon'] .theme-swatch { --sw-bg: #07061a; --sw-1: #00f0ff; --sw-2: #ff4fdc; --sw-3: #a88bff; }
+[data-theme-card='midnight'] .theme-swatch { --sw-bg: #0a0f16; --sw-1: #7ee0ff; --sw-2: #5ef2c4; --sw-3: #a7b4ff; }
+[data-theme-card='mainframe'] strong, [data-theme-card='amber'] strong { font-family: var(--mono); }
+.sublabel { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font: 500 12px/1.4 var(--sans); color: var(--ink-2); }
+.sublabel small { color: var(--ink-3); }
+.accent-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.accent-dot { position: relative; }
+.accent-dot > span { display: block; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; background: var(--dot); border: 4px solid var(--bg-2); box-shadow: 0 0 0 1px var(--line-2); transition: box-shadow 0.2s, transform 0.2s; }
+.accent-dot > span:hover { transform: scale(1.06); }
+.accent-dot input:checked + span { box-shadow: 0 0 0 2px var(--ink); }
+.accent-dot input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
 .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 11px; padding: 3px; margin-bottom: 14px; }
 .seg label { position: relative; }
 .seg input { position: absolute; opacity: 0; }
