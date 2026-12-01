@@ -9,7 +9,7 @@ const sent = (b) => (b?.model === 'seedance2_5' && typeof b.promptImage === 'str
 const S = await import('../public/remix-shots.js');
 const R = await import('../public/remix.js');
 const { RUNWAY_MODELS } = await import('../public/runway.js');
-const OMNI_MODEL = 'gemini:gemini-omni-1.1-flash';
+const OMNI_MODEL = 'gemini:gemini-omni-1.2-flash';
 const LITE = 'gemini:veo-3.1-lite-generate-preview'; // a retired id a saved shot may still name
 const ID = 'int_9f8e7d6c5b';
 const OP = `omni:${ID}`;

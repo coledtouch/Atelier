@@ -19,7 +19,7 @@ afterEach(() => restoreFetch());
 const RUNWAY_KEY = `key_${'ab12'.repeat(32)}`;
 const TASK = '4a7b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d';
 const PNG = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
-const OMNI = 'gemini:gemini-omni-1.1-flash';
+const OMNI = 'gemini:gemini-omni-1.2-flash';
 const ledgers = new WeakMap();
 // Tester access off (the production default); the owner's routes are the same either way.
 const setup = (extra = {}) => { const made = makeEnv({ RUNWAYML_API_SECRET: RUNWAY_KEY, testers: false, ...extra }); ledgers.set(made.env, made.L); return made; };
@@ -146,8 +146,8 @@ test('no spending refusal on any video or image route: every Runway model (even 
     ['omni/start', { prompt: 'p', seconds: 4, resolution: '720p', previous: 'v1_prev', task: 'edit' }],
     ['xai/video/start', { model: 'grok-imagine-video-1.5', prompt: 'waves', seconds: 15 }],
     ['xai/image', { model: 'grok-imagine-image-2.0', prompt: 'a fox' }],
-    ['x/openai/images/generations', { model: 'gpt-image-2.5-flare', prompt: 'x', n: 4, quality: 'high', size: '1024x1024' }],
-    ['x/openai/images/edits', { model: 'gpt-image-2.5-sunburst', prompt: 'x', n: 1, quality: 'high', images: [{ image_url: PNG }] }],
+    ['x/openai/images/generations', { model: 'gpt-image-2.6-flare', prompt: 'x', n: 4, quality: 'high', size: '1024x1024' }],
+    ['x/openai/images/edits', { model: 'gpt-image-2.6-sunburst', prompt: 'x', n: 1, quality: 'high', images: [{ image_url: PNG }] }],
     ['x/gemini/v1beta/models/gemini-3-pro-image:generateContent', { contents: [{ parts: [{ text: 'x' }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { imageSize: '4K' } } }],
     ['x/gemini/v1/models/gemini-nano-banana-2.1:generateContent', { contents: [{ parts: [{ text: 'x' }] }], generationConfig: { imageConfig: { imageSize: '2K' } } }],
     ['x/meta/images/generations', { model: 'muse-image-1.0', prompt: 'x', n: 1, size: '1024x1024' }],
@@ -186,7 +186,7 @@ test('image passthrough: a request Atelier can’t price still goes out — forw
     [/meta\.ai\/v1\/images\/generations$/, () => reply(200, { data: [] })],
   ]);
   const odd = [['x/openai/images/generations', { model: 'gpt-image-9', prompt: 'x' }], ['x/gemini/v1beta/models/gemini-3.8-flash:generateContent', { contents: [{ parts: [{ text: 'x' }] }] }],
-    ['x/meta/images/generations', { model: 'muse-image-9', prompt: 'x' }], ['x/openai/images/generations', { model: 'gpt-image-2.5-flare', prompt: 'x', n: 50 }], ['x/openai/images/generations', 'not json']];
+    ['x/meta/images/generations', { model: 'muse-image-9', prompt: 'x' }], ['x/openai/images/generations', { model: 'gpt-image-2.6-flare', prompt: 'x', n: 50 }], ['x/openai/images/generations', 'not json']];
   for (const [path, b] of odd) {
     const r = await owner(env, path, post(b));
     assert.equal(r.status, 200, `${path} ${JSON.stringify(b)}`);
@@ -376,7 +376,7 @@ test('Grok: an image settles to xAI’s cost (filtered or refused → $0); a vid
 
 test('image passthrough: priced from prices.js, forwarded byte for byte, settled from the answer’s usage; a refusal settles to $0', async () => {
   const { env, L } = setup();
-  const gen = { model: 'gpt-image-2.5-flare', prompt: 'a lighthouse', n: 2, quality: 'high', size: '1536x1024', output_format: 'jpeg' };
+  const gen = { model: 'gpt-image-2.6-flare', prompt: 'a lighthouse', n: 2, quality: 'high', size: '1536x1024', output_format: 'jpeg' };
   const usage = { input_tokens: 5, input_tokens_details: { text_tokens: 5 }, output_tokens: 2_744 };
   mockFetch([[/openai\.com\/v1\/images\/generations$/, () => reply(200, { data: [{ b64_json: 'QUJD' }, { b64_json: 'REVG' }], usage })]]);
   let r = await owner(env, 'x/openai/images/generations', post(gen));
@@ -384,13 +384,13 @@ test('image passthrough: priced from prices.js, forwarded byte for byte, settled
   assert.equal((await body(r)).data.length, 2);
   assert.deepEqual(JSON.parse(upstream.calls.at(-1).body), gen, 'the owner’s body goes as it was sent');
   let row = rows(L).at(-1);
-  assert.equal(row.amount, imageCost({ model: 'openai:gpt-image-2.5-flare', n: 2, size: '1536x1024', quality: 'high', promptTokens: 4, margin: false }));
-  assert.equal(row.actual, imageActual({ model: 'openai:gpt-image-2.5-flare', usage }));
+  assert.equal(row.amount, imageCost({ model: 'openai:gpt-image-2.6-flare', n: 2, size: '1536x1024', quality: 'high', promptTokens: 4, margin: false }));
+  assert.equal(row.actual, imageActual({ model: 'openai:gpt-image-2.6-flare', usage }));
   // an edit at size auto is priced as GPT Image's largest output plus the photo
   mockFetch([[/images\/edits$/, () => reply(200, { data: [{ b64_json: 'QUJD' }] })]]);
-  await owner(env, 'x/openai/images/edits', post({ model: 'gpt-image-2.5-sunburst', prompt: 'x', n: 1, quality: 'high', images: [{ image_url: PNG }] }));
+  await owner(env, 'x/openai/images/edits', post({ model: 'gpt-image-2.6-sunburst', prompt: 'x', n: 1, quality: 'high', images: [{ image_url: PNG }] }));
   row = rows(L).at(-1);
-  assert.ok(row.amount > imageCost({ model: 'openai:gpt-image-2.5-sunburst', size: '1792x1008', quality: 'high', promptTokens: 1, inputImages: 1, margin: false }), 'auto ≥ any listed size');
+  assert.ok(row.amount > imageCost({ model: 'openai:gpt-image-2.6-sunburst', size: '1792x1008', quality: 'high', promptTokens: 1, inputImages: 1, margin: false }), 'auto ≥ any listed size');
   assert.equal(row.actual, row.amount, 'no usage reported: the quote');
   // Gemini: usageMetadata; Meta: $0.01 an image made
   const meta = { promptTokenCount: 12, candidatesTokenCount: 1_680, candidatesTokensDetails: [{ modality: 'IMAGE', tokenCount: 1_680 }], thoughtsTokenCount: 300, totalTokenCount: 1_992 };
@@ -510,7 +510,7 @@ test('Gemini Omni: a status Atelier doesn’t know (missing, uppercase, requires
 test('a gateway’s 502, 504 or 52x answer to a create counts at the quote (the job may have started); the provider’s own 500/503 is $0', async () => {
   const { env, L } = setup();
   const page = (s) => () => reply(s, '<html><body>Bad gateway</body></html>', { 'content-type': 'text/html' });
-  const IMG = { model: 'gpt-image-2.5-flare', prompt: 'x', n: 1, quality: 'high', size: '1024x1024' };
+  const IMG = { model: 'gpt-image-2.6-flare', prompt: 'x', n: 1, quality: 'high', size: '1024x1024' };
   const creates = (answer) => [
     ['runway', () => mockFetch([[rw('text_to_video'), answer]]), () => owner(env, 'runway/generate/text_to_video', post(RUNWAY_JOBS[0][1]))],
     ['omni', () => mockFetch([[OMNI_CREATE, answer]]), () => owner(env, 'omni/start', post({ prompt: 'p' }))],

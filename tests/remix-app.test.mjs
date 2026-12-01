@@ -258,7 +258,7 @@ test('approve → film: one POST per shot only after Approve; poll; download; re
   assert.deepEqual(Object.keys(body), ['prompt', 'aspect', 'resolution', 'seconds'], 'no first frame in this plan');
   assert.deepEqual([body.aspect, body.resolution, body.seconds], ['9:16', '720p', 4], 'a 4:5 cut films vertical');
   assert.match(body.prompt, /walnut desk at dawn.*Avoid: text, letters/);
-  assert.equal(e.remix.shots.s1.model, 'gemini:gemini-omni-1.1-flash');
+  assert.equal(e.remix.shots.s1.model, 'gemini:gemini-omni-1.2-flash');
   assert.equal(e.remix.shots.s1.state, 'filming');
   assert.equal(e.remix.shots.s1.op, OP);
   assert.deepEqual((await h.store.opsAll()).map((o) => [o.entryId, o.shotId, o.op]), [['e1', 's1', OP]]);
@@ -340,7 +340,7 @@ test('boot: a shot left "starting" becomes unknown (no re-send); a filming one r
   await h.remix.tick('e2');
   assert.deepEqual(h.log.fetches.map((f) => f.method), ['GET'], 'polls, never starts');
   assert.equal(h.log.fetches[0].url, `/api/omni/status/${OMNI}`);
-  assert.equal(thread.entries[1].remix.shots.s1.model, 'gemini:gemini-omni-1.1-flash', 'the saved Veo Lite id now reads as Omni');
+  assert.equal(thread.entries[1].remix.shots.s1.model, 'gemini:gemini-omni-1.2-flash', 'the saved Veo Lite id now reads as Omni');
 });
 
 test('boot: a pre-Omni shot still filming on a Veo operation ends expired — nothing is polled or started; Approve films it with Omni', async () => {
@@ -359,11 +359,11 @@ test('boot: a pre-Omni shot still filming on a Veo operation ends expired — no
   await h.remix.tick('e1');
   const r = thread.entries[0].remix;
   assert.equal(h.log.fetches.length, 0, 'a Veo operation is never polled');
-  assert.deepEqual([r.shots.s1.state, r.shots.s1.op, r.shots.s1.model], ['expired', undefined, 'gemini:gemini-omni-1.1-flash']);
+  assert.deepEqual([r.shots.s1.state, r.shots.s1.op, r.shots.s1.model], ['expired', undefined, 'gemini:gemini-omni-1.2-flash']);
   assert.match(r.shots.s1.error, /retired Veo 3\.1/);
   assert.equal((await h.store.jobGet('e1')).shots.s1.state, 'expired', 'the job store agrees');
   assert.deepEqual(await h.store.opsAll(), []);
-  assert.deepEqual([r.opts.model, r.opts.shotModels.s1.model], ['gemini:gemini-omni-1.1-flash', 'gemini:gemini-omni-1.1-flash']);
+  assert.deepEqual([r.opts.model, r.opts.shotModels.s1.model], ['gemini:gemini-omni-1.2-flash', 'gemini:gemini-omni-1.2-flash']);
   const need = R.needsApproval(r);
   assert.equal(need.needed, true, 'the old Veo approval does not cover an Omni shot');
   assert.equal(need.reasons[0].cause, 'changed');
@@ -473,7 +473,7 @@ test('paint: renders the story and cost card once; an unchanged key only patches
   const li = { classList: { add() {} }, querySelector: (s) => (s === '.out' ? out : s === '.actions' ? acts : null) };
   h.remix.paint(li, e, '<div class="meta-line"></div>');
   assert.equal(writes, 1);
-  assert.match(html, /Approve &amp; film · \$0\.41/, 'Omni 4 s at 720p: 4 × $0.10136');
+  assert.match(html, /Approve &amp; film · \$0\.28/, 'Omni 4 s at 720p: 4 × $0.069504');
   assert.match(html, /Gemini Omni Flash · 720p/);
   assert.match(html, /rx-beat rx-shot/);
   assert.ok(html.includes(A.COPY.free));
@@ -709,7 +709,7 @@ test('review: opening a finished remix on a device without its cut never rewrite
 });
 
 // ── v114 review (remix #0 to #11) ──
-const OMNI_MODEL = 'gemini:gemini-omni-1.1-flash';
+const OMNI_MODEL = 'gemini:gemini-omni-1.2-flash';
 const mp4 = (bytes) => new Response(new Blob([new Uint8Array(bytes)], { type: 'video/mp4' }), { status: 200 });
 // A second generation of the same shot (a refilm): its own Omni id, and a file of another size than veoDone()'s 10 bytes.
 const refilm = (seconds = 4, bytes = 20) => [json(200, { id: 'int_second', seconds, pollAfterMs: 10_000 }), json(200, { id: 'int_second', status: 'completed', done: true, video: true }), mp4(bytes)];
@@ -911,7 +911,7 @@ test('v114 #3: lengthening a filmed shot, then Approve, films the longer shot (t
   await h.remix.editPlan(e, (p) => { p.timeline.find((c) => c.id === 'v1').use_out = 4.1; });
   await h.remix.editPlan(e, () => {}, { fit: true }); // Fit: the longer beat comes out of the clip after it
   assert.deepEqual([e.remix.shots.s1.state, e.remix.shots.s1.seconds, e.remix.shots.s1.blobKey, e.remix.phase], ['idle', 6, undefined, 'review']);
-  assert.match(paintHtml(h, e), /data-act="rx-approve">Approve &amp; film · \$0\.61/);
+  assert.match(paintHtml(h, e), /data-act="rx-approve">Approve &amp; film · \$0\.42/);
   assert.equal(h.remix.approve(e), true);
   await h.remix.tick('e1');
   const posts = h.log.fetches.filter((f) => f.method === 'POST');
@@ -983,7 +983,7 @@ test('v114 #4: a shot synced from another device and refilmed here stops reading
   await settle(2);
   let html = paintHtml(h, e);
   assert.match(html, /This shot isn’t on this device/);
-  assert.match(html, /data-act="rx-retry-anyway" data-id="s1">Refilm · \$0\.41/);
+  assert.match(html, /data-act="rx-retry-anyway" data-id="s1">Refilm · \$0\.28/);
   h.remix.retryShot(e, 's1', { anyway: true });
   await settle(2);
   assert.equal(h.remix.approve(e), true);

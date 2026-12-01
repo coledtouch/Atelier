@@ -5,10 +5,11 @@ export const VEO_CAP = 1_000_000; // A7b: one video call (Gemini Omni) never res
 export const MAX_IMAGES = 8; // spec §6: at most 8 images in one tester chat request (video frames count)
 export const CLIP_MAX_BYTES = 200 * 1024 * 1024, CLIP_MAX_SECONDS = 180; // A2: larger clips go as frames
 export const PROFILE_MAX = 300_000; // GET/PUT /api/tester/profile cap (bytes)
-// Video USD per second by resolution, as reserved (Gemini Omni: 5,792 tokens a second at 720p x $17.50/MTok = $0.10136;
-// 1080p and 4K at 2x and 4x, an assumption). Mirrors src/tester/prices.js perSecond (a test keeps the two equal).
+// Video USD per second by resolution, as reserved (Gemini Omni 1.2 Flash: its published tokens a second x $12.00/MTok).
+// Mirrors src/tester/prices.js perSecond (a test keeps the two equal).
 export const VEO_PER_SECOND = Object.freeze({
-  'gemini:gemini-omni-1.1-flash': Object.freeze({ '360p': 0.10136, '720p': 0.10136, '1080p': 0.20272, '4k': 0.40544 }),
+  // v147: Omni 1.2 Flash, from its published tokens a second (1,931 / 5,792 / 8,688 / 17,376) x $12.00/MTok.
+  'gemini:gemini-omni-1.2-flash': Object.freeze({ '360p': 0.023172, '720p': 0.069504, '1080p': 0.104256, '4k': 0.208512 }),
 });
 const MARGIN_PCT = 125; // prices.js MARGIN 1.25: reserve = price × 1.25
 

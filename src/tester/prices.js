@@ -306,12 +306,29 @@ const TABLE = {
     qualities: ['low', 'medium', 'high', 'xhigh', 'max'],
     sizes: ['1024x1024', '1024x1280', '1536x1024', '1024x1536', '1792x1008', '1008x1792'],
     source: SRC.openaiImages, note: 'quality/size "auto" cannot be priced and is refused.',
+    tester: false, why: 'replaced by GPT Image 2.6 in app.js (v147)',
+  },
+  // v147: GPT Image 2.6 (model pages and pricing, read 2026-12-01): the same token rates and quality levels as 2.5.
+  // Output tokens per image are reserved with 2.5's calculator (gptImageOutputTokens): OpenAI has not published a 2.6
+  // table, and a forum report of 2.6 using more tokens per image is unconfirmed.
+  'openai:gpt-image-2.6-flare': {
+    kind: 'image', provider: 'openai', textInput: 5, imageInput: 8, imageOutput: 30,
+    qualities: ['low', 'medium', 'high', 'xhigh', 'max'],
+    sizes: ['1024x1024', '1024x1280', '1536x1024', '1024x1536', '1792x1008', '1008x1792'],
+    source: SRC.openaiImages, note: 'quality/size "auto" cannot be priced and is refused. Per-image tokens from the 2.5 calculator.',
+  },
+  'openai:gpt-image-2.6-sunburst': {
+    kind: 'image', provider: 'openai', textInput: 5, imageInput: 8, imageOutput: 30,
+    qualities: ['low', 'medium', 'high', 'xhigh', 'max'],
+    sizes: ['1024x1024', '1024x1280', '1536x1024', '1024x1536', '1792x1008', '1008x1792'],
+    source: SRC.openaiImages, note: 'Used by app.js for /images/edits. The app sends no size (= auto, up to 8.29 MP): the router must force one.',
   },
   'openai:gpt-image-2.5-sunburst': {
     kind: 'image', provider: 'openai', textInput: 5, imageInput: 8, imageOutput: 30,
     qualities: ['low', 'medium', 'high', 'xhigh', 'max'],
     sizes: ['1024x1024', '1024x1280', '1536x1024', '1024x1536', '1792x1008', '1008x1792'],
     source: SRC.openaiImages, note: 'Used by app.js for /images/edits. The app sends no size (= auto, up to 8.29 MP): the router must force one.',
+    tester: false, why: 'replaced by GPT Image 2.6 in app.js (v147)',
   },
   // Gemini image models: one image per request (candidateCount 1), so n means n requests.
   'gemini:gemini-3-pro-image': {
@@ -343,7 +360,16 @@ const TABLE = {
   'gemini:gemini-omni-1.1-flash': {
     kind: 'video', provider: 'gemini', omni: true, input: 1.5, videoOutput: 17.5, textOutput: 9,
     perSecond: { '360p': 0.10136, '720p': 0.10136, '1080p': 0.20272, '4k': 0.40544 }, durations: [4, 6, 8], source: SRC.gemini,
+    tester: false, why: 'retired in the app: Omni 1.2 Flash films everything from v147 (public/omni.js RETIRED_VIDEO)',
     note: '720p is published ($0.10136/s); 360p/1080p/4K reserve at the OMNI_TOKENS_PER_SECOND assumption. 8 s at 720p reserves $1.0136, over the $1.00 tester call cap, so testers get 4 s and 6 s.',
+  },
+  // v147: Gemini Omni 1.2 Flash (GA; launch post and Cloud model page, read 2026-12-01): $12.00 per 1M video output
+  // tokens, input $1.50, text output $9.00. Tokens a second are published for every resolution: 1,931 (360p), 5,792
+  // (720p), 8,688 (1080p), 17,376 (4K), so perSecond needs no assumption. 10 s at 720p reserves $0.70 (x1.25).
+  'gemini:gemini-omni-1.2-flash': {
+    kind: 'video', provider: 'gemini', omni: true, input: 1.5, videoOutput: 12, textOutput: 9,
+    perSecond: { '360p': 0.023172, '720p': 0.069504, '1080p': 0.104256, '4k': 0.208512 }, durations: [4, 6, 8], source: SRC.gemini,
+    note: 'Every resolution priced from its published tokens a second.',
   },
   'nvidia/cosmos3-nano': { kind: 'video', provider: 'nvidia', free: true, source: `${SRC.nvidia} ; src/worker.js FUNCTIONS`, note: 'NVCF function; counted per request.' },
   'atelier/motion-still': { kind: 'video', provider: 'local', free: true, source: 'public/app.js VIDEO_MODELS (a free FLUX keyframe plus an in-browser camera move)' },

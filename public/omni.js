@@ -1,11 +1,13 @@
 // Gemini Omni Flash video for Video mode and Video Remix: the request builder and the start → poll → download runner.
 // The browser only talks to Atelier's /api/omni/* (src/omni.js for the owner, src/tester/router.js for testers); the key
 // stays on the server. Pure helpers are node-tested (tests/omni-client.test.mjs); nothing touches the DOM.
-// Google's Veo 3.1 models on the Gemini API shut down on 2026-10-22; Omni (gemini-omni-1.1-flash) replaces them.
+// Google's Veo 3.1 models on the Gemini API shut down on 2026-10-22; Omni Flash replaces them (gemini-omni-1.2-flash since v147).
 
-export const OMNI_ID = 'gemini:gemini-omni-1.1-flash';
-// The Veo ids saved threads and settings may still name → the model that films their requests now.
+export const OMNI_ID = 'gemini:gemini-omni-1.2-flash';
+// The Veo ids saved threads and settings may still name → the model that films their requests now. Omni 1.1 Flash
+// pins (v146 and before) go to Omni 1.2 Flash too (v147).
 export const RETIRED_VIDEO = Object.freeze({
+  'gemini:gemini-omni-1.1-flash': OMNI_ID,
   'gemini:veo-3.1-lite-generate-preview': OMNI_ID,
   'gemini:veo-3.1-fast-generate-preview': OMNI_ID,
   'gemini:veo-3.1-generate-preview': OMNI_ID,
