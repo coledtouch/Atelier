@@ -26,7 +26,7 @@ Video uploads are allowed for testers:
   - Settle from `usageMetadata` of the native `streamGenerateContent` stream.
 
 Video mode (as built: v80 moved tester video from Veo to Gemini Omni, because Veo 3.1 on the Gemini API shut down on 2026-10-22):
-- Tester video is Gemini Omni Flash (`gemini-omni-1.1-flash`), on the tester router's own routes (`src/tester/router.js`, `src/omni.js`): `POST /api/omni/start`, `GET /api/omni/status/<id>`, `GET /api/omni/video/<id>` and `POST /api/omni/cancel/<id>`. Veo's `predictLongRunning`, operation polls and file downloads are gone for everyone.
+- Tester video is Gemini Omni Flash (`gemini-omni-1.2-flash`), on the tester router's own routes (`src/tester/router.js`, `src/omni.js`): `POST /api/omni/start`, `GET /api/omni/status/<id>`, `GET /api/omni/video/<id>` and `POST /api/omni/cancel/<id>`. Veo's `predictLongRunning`, operation polls and file downloads are gone for everyone.
 - Free NVIDIA Cosmos and the motion still are not offered to testers (A7b).
 - One clip per request: 720p or 1080p, 4, 6 or 8 s, no tools. The start body is rebuilt from a whitelist (`shapeOmni`).
 - Reserve = seconds × the per-second price × 1.25 (`veoCost`), taken before Google is called, and never above $1.00 (A7b).
@@ -137,8 +137,8 @@ Requirements:
   - Tester web calls run with Anthropic fallbacks off, and `max_uses` is the largest of 3, 2 or 1 that fits.
   - If not even 1 fits on the chosen model, that call uses Sonnet 5.5, and the meta line notes it.
 - **Generated video for testers (Gemini Omni; Veo until v80):** a call is admitted only if its worst case fits the tester's remaining day, month and pool, and never above $1.00 (`VEO_CALL_RESERVE_CAP`).
-  - The client offers only durations and resolutions that fit, and explains when one doesn't. At $0.10136 a second at 720p, 4 s (reserved at $0.51) and 6 s ($0.76) fit. 8 s ($1.01) and every 1080p length don't.
-  - `gemini:gemini-omni-1.1-flash` is the only tester video model in prices.js (`TESTER_VIDEO_MODELS`). The Veo ids left the table with the Veo 3.1 shutdown.
+  - The client offers only durations and resolutions that fit, and explains when one doesn't. At $0.069504 a second at 720p (Omni 1.2 Flash, v147), 4 s (reserved at $0.35), 6 s ($0.52) and 8 s ($0.70) fit; at $0.104256 a second at 1080p, 4 s ($0.52) and 6 s ($0.78) fit and 8 s ($1.04) doesn't.
+  - `gemini:gemini-omni-1.2-flash` is the only tester video model in prices.js (`TESTER_VIDEO_MODELS`). The Veo ids left the table with the Veo 3.1 shutdown.
 - **Video chats on Gemini 3.1 Pro** may not fit $0.25 at the long-context price tier. The router then uses Gemini 3.8 Flash for that call, or refuses with a clear `tester_budget` message.
 - **Router hygiene from the pricing pass:**
   - Force an explicit `size` and `quality` on GPT Image requests; app.js sends none on some edits.

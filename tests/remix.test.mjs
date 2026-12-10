@@ -12,7 +12,7 @@ const { PRICES } = await import('../src/tester/prices.js');
 const FX = JSON.parse(readFileSync(new URL('./fixtures/remix/remix-plan-promo.json', import.meta.url), 'utf8'));
 const LUMA = JSON.parse(readFileSync(new URL('./fixtures/remix/promo-luma.json', import.meta.url), 'utf8'));
 const SRC = { duration: 48, width: 1080, height: 1350, fps: 30, vkbps: 1046 };
-const OMNI = 'gemini:gemini-omni-1.1-flash';
+const OMNI = 'gemini:gemini-omni-1.2-flash';
 // Retired Veo 3.1 ids (Gemini API shutdown 2026-10-22) that saved remixes may still name: they read as Omni.
 const VEO_LITE = 'gemini:veo-3.1-lite-generate-preview', VEO_FAST = 'gemini:veo-3.1-fast-generate-preview', VEO_STD = 'gemini:veo-3.1-generate-preview';
 const OMNI_OP = 'omni:int_abc123', VEO_OP = 'models/veo-3.1-lite-generate-preview/operations/abc123';
@@ -181,7 +181,7 @@ test('normalizePlan: using 4.5 s of a 4 s shot snaps up to 6 s and prices the di
   const { plan, issues } = R.normalizePlan(withShot({}, { use_out: 4.5 }), SRC, { maxNew: 8, model: OMNI, res: '720p' });
   assert.equal(plan.shots[0].seconds, 6);
   assert.equal(plan.timeline[1].type, 'shot', "legacy 'veo' beats become 'shot'");
-  assert.deepEqual(levels(issues, 'cost').map((i) => [i.id, i.msg]), [['s1', 'Using 4.5 s needs a 6 s shot · +$0.20']], 'Omni 720p: 2 s × $0.10136');
+  assert.deepEqual(levels(issues, 'cost').map((i) => [i.id, i.msg]), [['s1', 'Using 4.5 s needs a 6 s shot · +$0.14']], 'Omni 720p: 2 s × $0.069504');
   const rw = R.normalizePlan(withShot({}, { use_out: 4.5 }), SRC, { maxNew: 8, model: 'runway:gen4.5' }).plan;
   assert.equal(rw.shots[0].seconds, 5, 'Runway films whole seconds 2–10');
   const short = R.normalizePlan(withShot({ seconds: 8 }, { use_out: 3 }), SRC, { maxNew: 8, model: OMNI }).plan;
@@ -190,8 +190,8 @@ test('normalizePlan: using 4.5 s of a 4 s shot snaps up to 6 s and prices the di
   assert.equal(hd.shots[0].seconds, 4, 'Omni films any of its lengths at 1080p');
   const long = R.normalizePlan(withShot({ seconds: 10 }, { use_out: 9 }), SRC, { maxNew: 24, model: OMNI }).plan;
   assert.equal(long.shots[0].seconds, 10, 'the owner gets Omni’s 10 s');
-  const tester = R.normalizePlan(withShot({ seconds: 8 }, { use_out: 7 }), SRC, { maxNew: 8, model: OMNI, tester: true }).plan;
-  assert.deepEqual([tester.shots[0].seconds, tester.timeline[1].use_out], [6, 6], 'a tester’s 8 s reserves $1.01 > the $1.00 cap: 6 s, and the beat is trimmed to it');
+  const tester = R.normalizePlan(withShot({ seconds: 8 }, { use_out: 7 }), SRC, { maxNew: 8, model: OMNI, res: '1080p', tester: true }).plan;
+  assert.deepEqual([tester.shots[0].seconds, tester.timeline[1].use_out], [6, 6], 'a tester’s 8 s at 1080p reserves $1.04 > the $1.00 cap: 6 s, and the beat is trimmed to it');
   const legacy = R.normalizePlan(withShot({}, { use_out: 4.5 }), SRC, { maxNew: 8, model: VEO_FAST, res: '720p' }).plan;
   assert.equal(legacy.shots[0].seconds, 6, 'a saved Veo choice snaps like Omni');
 });
@@ -376,13 +376,13 @@ test('OWNER_VIDEO_USD and the shot prices match src/tester/prices.js; tester res
   assert.deepEqual({ ...R.OWNER_VIDEO_USD[OMNI] }, { ...PRICES[OMNI].perSecond });
   assert.deepEqual({ ...R.OWNER_VIDEO_USD[OMNI] }, { ...VEO_PER_SECOND[OMNI] });
   assert.equal(R.OWNER_VEO_USD, R.OWNER_VIDEO_USD, 'the old name still works');
-  assert.equal(R.shotUsd(OMNI, 4, '720p'), 0.40544);
-  assert.equal(R.shotUsd(OMNI, 4, '1080p'), 0.81088);
-  assert.equal(R.shotUsd(VEO_STD, 4, '720p'), 0.40544, 'a saved Veo Standard shot is priced as the Omni shot it now films');
+  assert.equal(R.shotUsd(OMNI, 4, '720p'), 0.278016);
+  assert.equal(R.shotUsd(OMNI, 4, '1080p'), 0.417024);
+  assert.equal(R.shotUsd(VEO_STD, 4, '720p'), 0.278016, 'a saved Veo Standard shot is priced as the Omni shot it now films');
   assert.equal(R.shotUsd('runway:gen4.5', 5), quote('gen4.5', 5).usd);
   assert.equal(R.shotReserve(OMNI, 4, '720p'), veoCost(OMNI, 4, '720p'));
-  assert.equal(R.shotReserve(OMNI, 4, '720p'), 506_800);
-  assert.equal(R.shotReserve(VEO_LITE, 4, '720p'), 506_800);
+  assert.equal(R.shotReserve(OMNI, 4, '720p'), 347_520);
+  assert.equal(R.shotReserve(VEO_LITE, 4, '720p'), 347_520);
   assert.equal(R.shotReserve('runway:gen4.5', 4), null, 'Runway is owner-only');
   assert.equal(R.shotReserve('runway:veo3.1', 4), null, 'Veo 3.1 on Runway is owner-only');
 });
@@ -413,14 +413,14 @@ test('shot models: Omni is the default and the only tester model; Runway (Gen-4.
   assert.equal(R.shotModelId('openai:sora'), null);
 });
 
-test('shot lengths: owner 4/6/8/10 s; a tester only 4/6/8 s whose reserve fits the $1.00 cap (4 s and 6 s at 720p, none at 1080p)', () => {
+test('shot lengths: owner 4/6/8/10 s; a tester only 4/6/8 s whose reserve fits the $1.00 cap (4, 6 and 8 s at 720p; 4 and 6 s at 1080p)', () => {
   assert.deepEqual([...R.shotLengths(OMNI)], [4, 6, 8, 10]);
-  assert.deepEqual(R.shotLengths(OMNI, '720p', { tester: true }), [4, 6]);
-  assert.ok(veoCost(OMNI, 6, '720p') <= VEO_CAP && veoCost(OMNI, 8, '720p') > VEO_CAP);
-  assert.deepEqual(R.shotLengths(OMNI, '1080p', { tester: true }), []);
+  assert.deepEqual(R.shotLengths(OMNI, '720p', { tester: true }), [4, 6, 8]);
+  assert.ok(veoCost(OMNI, 8, '720p') <= VEO_CAP && veoCost(OMNI, 6, '1080p') <= VEO_CAP && veoCost(OMNI, 8, '1080p') > VEO_CAP);
+  assert.deepEqual(R.shotLengths(OMNI, '1080p', { tester: true }), [4, 6]);
   assert.deepEqual(R.shotLengths('runway:veo3.1', '720p', { tester: true }), [], 'owner-only');
-  assert.deepEqual([R.shotLength(OMNI, 7), R.shotLength(OMNI, 7, '720p', { tester: true }), R.shotLength(OMNI, 11)], [8, null, null]);
-  assert.deepEqual([R.maxShotSeconds(OMNI), R.maxShotSeconds(OMNI, '720p', { tester: true }), R.maxShotSeconds(OMNI, '1080p', { tester: true })], [10, 6, 4]);
+  assert.deepEqual([R.shotLength(OMNI, 7), R.shotLength(OMNI, 7, '720p', { tester: true }), R.shotLength(OMNI, 11)], [8, 8, null]);
+  assert.deepEqual([R.maxShotSeconds(OMNI), R.maxShotSeconds(OMNI, '720p', { tester: true }), R.maxShotSeconds(OMNI, '1080p', { tester: true })], [10, 8, 6]);
 });
 
 const remixWith = (shots, extra = {}) => ({ plan: { timeline: Object.keys(shots).map((id) => ({ id: `c${id}`, type: 'shot', shot: id })) }, shots, approval: null, ...extra });
@@ -429,19 +429,19 @@ const shotState = (model, seconds, res = '720p', state = 'idle', more = {}) => (
 test('planCost: owner sums what is still to film; tester reserves, caps and the subset that fits', () => {
   const rm = remixWith({ s1: shotState(OMNI, 4), s2: shotState(OMNI, 6), s3: shotState(OMNI, 4, '720p', 'ready'), s4: shotState(OMNI, 4, '720p', 'idle', { enabled: false }) });
   const owner = R.planCost(rm);
-  assert.deepEqual([owner.usd, owner.canApprove, owner.lines.map((l) => l.id)], [1.0136, true, ['s1', 's2']]);
-  const tester = R.planCost(rm, { tester: true, left: { day: 1_000_000, month: 5_000_000, pool: null } });
+  assert.deepEqual([owner.usd, owner.canApprove, owner.lines.map((l) => l.id)], [0.69504, true, ['s1', 's2']]);
+  const tester = R.planCost(rm, { tester: true, left: { day: 600_000, month: 5_000_000, pool: null } });
   assert.deepEqual(tester.lines.map((l) => l.reserve), [veoCost(OMNI, 4, '720p'), veoCost(OMNI, 6, '720p')]);
-  assert.deepEqual(tester.lines.map((l) => l.reserve), [506_800, 760_200]);
-  assert.equal(tester.reserve, 1_267_000);
-  assert.equal(tester.canApprove, false, '$1.27 reserved > $1.00 left today');
+  assert.deepEqual(tester.lines.map((l) => l.reserve), [347_520, 521_280]);
+  assert.equal(tester.reserve, 868_800);
+  assert.equal(tester.canApprove, false, '$0.87 reserved > $0.60 left today');
   assert.deepEqual([tester.fits, tester.over, tester.scope], [['s1'], ['s2'], 'day']);
   const roomy = R.planCost(rm, { tester: true, left: { day: 2_000_000, month: 5_000_000, pool: 9_000_000 } });
   assert.equal(roomy.canApprove, true);
-  const eight = R.planCost(remixWith({ s1: shotState(OMNI, 8) }), { tester: true, left: { day: 5e6, month: 5e6, pool: null } });
-  assert.deepEqual([eight.lines[0].reserve, eight.lines[0].ok, eight.lines[0].why, eight.canApprove], [1_013_600, false, 'cap', false], `Omni 8 s 720p reserves $1.0136 > VEO_CAP ${VEO_CAP}`);
+  const eight = R.planCost(remixWith({ s1: shotState(OMNI, 8, '1080p') }), { tester: true, left: { day: 5e6, month: 5e6, pool: null } });
+  assert.deepEqual([eight.lines[0].reserve, eight.lines[0].ok, eight.lines[0].why, eight.canApprove], [1_042_560, false, 'cap', false], `Omni 8 s 1080p reserves $1.04 > VEO_CAP ${VEO_CAP}`);
   const hd = R.planCost(remixWith({ s1: shotState(OMNI, 4, '1080p') }), { tester: true, left: { day: 5e6, month: 5e6, pool: null } });
-  assert.deepEqual([hd.lines[0].ok, hd.lines[0].why], [false, 'cap'], 'Omni 4 s 1080p reserves $1.01');
+  assert.deepEqual([hd.lines[0].reserve, hd.lines[0].ok], [521_280, true], 'Omni 4 s 1080p reserves $0.52, under the cap (v147)');
   const rwVeo = R.planCost(remixWith({ s1: shotState('runway:veo3.1', 4) }), { tester: true, left: { day: 5e6, month: 5e6, pool: null } });
   assert.deepEqual([rwVeo.lines[0].ok, rwVeo.lines[0].why], [false, 'model'], 'Veo 3.1 on Runway is never a tester’s');
   const rw = R.planCost(remixWith({ s1: shotState('runway:gen4.5', 5) }), { tester: true, left: { day: 5e6, month: 5e6, pool: null } });
@@ -452,8 +452,8 @@ test('planCost: owner sums what is still to film; tester reserves, caps and the 
 test('runningTotal: planning plus filmed shots, with what filming would add', () => {
   const rm = remixWith({ s1: shotState(OMNI, 4, '720p', 'ready'), s2: shotState(OMNI, 4), s3: shotState(OMNI, 4, '720p', 'filtered') }, { spent: { planUsd: 0.03 } });
   const t = R.runningTotal(rm);
-  assert.equal(t.spentUsd, 0.43544);
-  assert.equal(t.text, 'This remix so far: ≈ $0.44 · filming adds $0.81');
+  assert.equal(t.spentUsd, 0.308016);
+  assert.equal(t.text, 'This remix so far: ≈ $0.31 · filming adds $0.56');
   assert.equal(R.runningTotal({ spent: { planUsd: 0.03 }, shots: {} }).text, 'This remix so far: ≈ $0.03');
 });
 
@@ -473,13 +473,13 @@ test('needsApproval / approvalFor / filmQueue: nothing films without a matching 
   assert.deepEqual(R.needsApproval(rm).reasons.map((r) => r.cause), ['new', 'new']);
   assert.deepEqual(R.filmQueue(rm), [], 'no approval: nothing queued');
   rm.approval = R.approvalFor(rm, null, 1000);
-  assert.deepEqual([rm.approval.usd, rm.approval.at, Object.keys(rm.approval.keys)], [0.81088, 1000, ['s1', 's2']]);
+  assert.deepEqual([rm.approval.usd, rm.approval.at, Object.keys(rm.approval.keys)], [0.556032, 1000, ['s1', 's2']]);
   assert.equal(R.needsApproval(rm).needed, false);
   assert.deepEqual(R.filmQueue(rm), ['s1', 's2'], 'owner: two at a time');
   assert.deepEqual(R.filmQueue(rm, { tester: true }), ['s1'], 'tester: one at a time');
   rm.shots.s1.seconds = 6;
   const n = R.needsApproval(rm);
-  assert.deepEqual(n.reasons.map((r) => [r.id, r.cause, r.msg]), [['s1', 'changed', '6 s instead of 4 s · +$0.20']]);
+  assert.deepEqual(n.reasons.map((r) => [r.id, r.cause, r.msg]), [['s1', 'changed', '6 s instead of 4 s · +$0.14']]);
   assert.deepEqual(R.filmQueue(rm), ['s2'], 'a changed cost key waits for approval');
   rm.shots.s2.state = 'unknown';
   assert.ok(R.needsApproval(rm).reasons.some((r) => r.id === 's2' && r.cause === 'unknown'), 'unknown always asks again');
@@ -497,7 +497,7 @@ test('needsApproval / approvalFor / filmQueue: nothing films without a matching 
 test('initShots: a revision keeps filmed shots whose keys still match and restarts the rest', () => {
   const plan = { style: { look: 'dark' }, shots: [{ id: 's1', prompt: 'desk', camera: 'static', seconds: 4 }, { id: 's2', prompt: 'city', camera: 'static', seconds: 6 }] };
   const first = R.initShots(plan, { model: OMNI, res: '720p' });
-  assert.deepEqual([first.s1.state, first.s1.usd, first.s1.reserve, first.s2.usd], ['idle', 0.40544, 506_800, 0.60816]);
+  assert.deepEqual([first.s1.state, first.s1.usd, first.s1.reserve, first.s2.usd], ['idle', 0.278016, 347_520, 0.417024]);
   const prev = { s1: { ...first.s1, state: 'ready', blobKey: 'rx:shot:e1:s1', filmedKey: first.s1.contentKey }, s2: { ...first.s2, state: 'filtered', error: 'blocked' } };
   const again = R.initShots(plan, { model: 'runway:gen4.5' }, prev);
   assert.deepEqual([again.s1.state, again.s1.blobKey, again.s1.model], ['ready', 'rx:shot:e1:s1', OMNI], 'the user’s model choice stays with the shot');
@@ -546,7 +546,7 @@ const goodRemix = () => ({
   v: 1, phase: 'film', source: { name: 'Atelier-promo-4x5.mp4', size: 8290821, duration: 48, width: 1080, height: 1350, fps: 30, rotation: 0, hdr: false, vcodec: 'avc1', vkbps: 1173, audio: 'aac', stored: true },
   cuts: cutsFrom(LUMA.original), plan: FX.plan, issues: [{ level: 'warn', id: 'models', msg: 'x' }], opts: { footage: 'ask', maxNew: 8 },
   shots: {
-    s1: { model: OMNI, res: '720p', seconds: 4, enabled: true, state: 'filming', op: OMNI_OP, startedAt: 1, contentKey: 'deadbeef', usd: 0.40544, reserve: 506800 },
+    s1: { model: OMNI, res: '720p', seconds: 4, enabled: true, state: 'filming', op: OMNI_OP, startedAt: 1, contentKey: 'deadbeef', usd: 0.278016, reserve: 347520 },
     s2: { model: OMNI, res: '720p', seconds: 4, enabled: true, state: 'ready', blobKey: 'rx:shot:e1:s2', poster: 'data:image/jpeg;base64,/9j/AAAA', contentKey: 'deadbeef', filmedKey: 'deadbeef', usd: 0.2 },
     s3: { model: 'runway:gen4.5', res: '720p', seconds: 5, enabled: true, state: 'starting', op: 'runway:4a7b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d' },
     s4: { model: OMNI, res: '720p', seconds: 4, enabled: true, state: 'queued' },

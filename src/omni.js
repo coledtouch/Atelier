@@ -4,7 +4,7 @@
 //   https://ai.google.dev/gemini-api/docs/deprecations   https://ai.google.dev/gemini-api/docs/pricing
 //
 // Omni runs on the Interactions API, not Veo's predictLongRunning:
-//   POST /v1beta/interactions {model: 'gemini-omni-1.1-flash', input, response_format: {type: 'video', aspect_ratio,
+//   POST /v1beta/interactions {model: 'gemini-omni-1.2-flash', input, response_format: {type: 'video', aspect_ratio,
 //        resolution, duration}, background: true, store: true[, previous_interaction_id][, generation_config:
 //        {video_config: {task}}]} → {id, status: queued | in_progress | …}
 //   GET  /v1beta/interactions/{id} → {id, status, steps: [{type: 'model_output', content: [{type: 'video', mime_type,
@@ -27,7 +27,8 @@ import { GEMINI_BASE } from './gemini.js';
 import { veoCost, omniActual } from './tester/prices.js';
 import { isGatewayStatus } from './spend.js';
 
-export const OMNI_MODEL = 'gemini-omni-1.1-flash';
+// v147: Gemini Omni 1.2 Flash (GA; same Interactions API, video output $12 per 1M tokens instead of $17.50).
+export const OMNI_MODEL = 'gemini-omni-1.2-flash';
 export const OMNI_PRICE_ID = `gemini:${OMNI_MODEL}`;
 export const OMNI_ASPECTS = Object.freeze(['16:9', '9:16']);
 export const OMNI_RESOLUTIONS = Object.freeze(['360p', '720p', '1080p', '4k']);

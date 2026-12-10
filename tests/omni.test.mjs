@@ -30,7 +30,7 @@ const owner = (path, { method = 'GET', body } = {}) => {
 };
 const B64 = Buffer.from(Uint8Array.from({ length: 5_000 }, (_, i) => (i * 7) % 256)).toString('base64');
 const finished = (data = B64, extra = {}) => ({
-  id: 'v1_abc', status: 'completed', model: 'gemini-omni-1.1-flash', object: 'interaction',
+  id: 'v1_abc', status: 'completed', model: 'gemini-omni-1.2-flash', object: 'interaction',
   steps: [{ type: 'user_input', content: [{ type: 'image', mime_type: 'image/png', data: B64.slice(0, 2000) }, { type: 'text', text: 'waves' }] },
     { type: 'thought', content: [{ type: 'thought', text: '…' }] }, { type: 'model_output', content: [{ type: 'video', mime_type: 'video/mp4', data }] }],
   usage: { total_input_tokens: 900, total_output_tokens: 23_500, output_tokens_by_modality: [{ modality: 'video', tokens: 23_168 }] }, ...extra,
@@ -38,7 +38,7 @@ const finished = (data = B64, extra = {}) => ({
 
 test('shapeOmni: Atelier\'s options → the documented Interactions body (text → video, image → video, edit, extend)', () => {
   assert.deepEqual(W.shapeOmni({ prompt: ' A paper boat ', aspect: '16:9', resolution: '720p', seconds: 6 }).body, {
-    model: 'gemini-omni-1.1-flash', input: 'A paper boat',
+    model: 'gemini-omni-1.2-flash', input: 'A paper boat',
     response_format: { type: 'video', aspect_ratio: '16:9', resolution: '720p', duration: '6s' }, background: true, store: true,
   });
   const i2v = W.shapeOmni({ prompt: 'move', image: 'data:image/jpeg;base64,/9j/AAAA', aspect: '9:16', resolution: '1080p', seconds: 10 });
@@ -47,7 +47,7 @@ test('shapeOmni: Atelier\'s options → the documented Interactions body (text �
   // defaults: 16:9, 720p, 6 s
   assert.deepEqual(W.shapeOmni({ prompt: 'x' }).body.response_format, { type: 'video', aspect_ratio: '16:9', resolution: '720p', duration: '6s' });
   const edit = W.shapeOmni({ prompt: 'make it night', previous: 'v1_abc', task: 'edit' });
-  assert.deepEqual(edit.body, { model: 'gemini-omni-1.1-flash', input: 'make it night', response_format: { type: 'video', resolution: '720p' }, background: true, store: true,
+  assert.deepEqual(edit.body, { model: 'gemini-omni-1.2-flash', input: 'make it night', response_format: { type: 'video', resolution: '720p' }, background: true, store: true,
     previous_interaction_id: 'v1_abc', generation_config: { video_config: { task: 'edit' } } });
   const ext = W.shapeOmni({ prompt: 'continue', previous: 'v1_abc', task: 'extend', seconds: 8 });
   assert.deepEqual(ext.body.response_format, { type: 'video', aspect_ratio: '16:9', resolution: '720p', duration: '8s' });
@@ -157,7 +157,7 @@ test('cancel: POST /v1beta/interactions/{id}/cancel; a finished or missing one i
 // ── public/omni.js ──
 test('client: old Veo ids migrate to Omni; Video-mode params map onto Omni’s options', () => {
   for (const id of ['gemini:veo-3.1-lite-generate-preview', 'gemini:veo-3.1-fast-generate-preview', 'gemini:veo-3.1-generate-preview']) assert.equal(C.migrateVideoId(id), C.OMNI_ID);
-  assert.equal(C.OMNI_ID, 'gemini:gemini-omni-1.1-flash');
+  assert.equal(C.OMNI_ID, 'gemini:gemini-omni-1.2-flash');
   for (const id of ['runway:gen4.5', 'nvidia/cosmos3-nano', '', undefined]) assert.equal(C.migrateVideoId(id), id);
   assert.deepEqual(C.omniShape({ aspect: '16:9hd', secs: 8 }), { seconds: 8, resolution: '1080p', aspect: '16:9' });
   assert.deepEqual(C.omniShape({ aspect: '9:16', secs: 10 }), { seconds: 10, resolution: '720p', aspect: '9:16' });
