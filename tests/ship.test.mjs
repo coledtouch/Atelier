@@ -565,7 +565,7 @@ test('CI runs the checks on Linux and Windows (CRLF), with no secrets and no dep
 });
 
 test('deploy.yml (v149): master only, never pull requests, the checked ship with --yes --no-push, skipped when the version is already live', async () => {
-  const yml = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const yml = (await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8')).replace(/\r\n/g, '\n'); // CRLF on a Windows checkout
   assert.match(yml, /\non:\n  push:\n    branches: \[master\]\n/);
   assert.doesNotMatch(yml, /pull_request/, 'unmerged code never runs it, so it never sees the token');
   assert.match(yml, /\n  workflow_dispatch:\n/, 'a redeploy by hand from the Actions tab');
