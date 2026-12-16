@@ -176,6 +176,21 @@ replacement token immediately, and parallel refreshes are shared, so the old tok
    (these need your approval).
    The Library's **From Canva** view uses `GET /api/canva/designs`, `GET /api/canva/designs/<id>/formats` and `POST /api/canva/import` (PNG pages, max 10, or one MP4), then downloads each export through `GET /api/canva/file`, which only fetches `https://export-download.canva.com` links (PNG/JPEG/MP4, max 100 MB, no redirects to other hosts).
 
+## Automatic deploys
+Every push to `master` that changes what the site serves (`public/`, `src/`, `extension/`, `wrangler.jsonc`, the
+package files or the ship scripts) deploys itself: `.github/workflows/deploy.yml` runs `node scripts/ship.mjs --yes
+--no-push` on GitHub's machine. That is the same checked ship as below: the tree, version and live-record checks, every
+test in a clean worktree, then `wrangler deploy` and the live check. A failed check stops it before anything uploads,
+and the run's log in the Actions tab says why. A push whose VERSION is already live (docs, tests) skips the deploy. Pull
+requests never run it, so unmerged code never sees the token. To redeploy by hand: Actions → Deploy → Run workflow.
+
+One-time setup: a Cloudflare API token as the repository secret `CLOUDFLARE_API_TOKEN`.
+1. Cloudflare dashboard → My Profile → API Tokens → Create Token → the **Edit Cloudflare Workers** template.
+   Account resources: your account. Zone resources: `ciprari.ai`. Create it and copy it (it is shown once).
+2. GitHub → this repository → Settings → Secrets and variables → Actions → New repository secret:
+   name `CLOUDFLARE_API_TOKEN`, value the token.
+3. Actions → Deploy → Run workflow, once, to see it go live.
+
 ## Develop / deploy
 ```bash
 npm install

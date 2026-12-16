@@ -233,9 +233,9 @@ test('privacy page and tester welcome name every provider Auto or a fallback can
   assert.doesNotMatch(row[1], /models you can choose\./, 'not only when picked: Auto and fallbacks use them too');
   assert.match(row[1], /Auto/);
   assert.match(row[1], /fall back/);
-  // Testers: Auto puts GLM 5.3 first for Code/Build (Opus is demoted), so the copy must say so.
-  assert.match(app, /code: \[\s*\['anthropic:claude-opus-5-5', 'Claude Opus 5\.5'\], \['zai:glm-5\.3'/);
-  assert.match(row[1], /GLM 5\.3/);
+  // Testers: Auto puts GLM 5.4 first for Code/Build (Opus is demoted), so the copy must say so.
+  assert.match(app, /code: \[\s*\['anthropic:claude-opus-5-5', 'Claude Opus 5\.5'\], \['zai:glm-5\.4'/);
+  assert.match(row[1], /GLM 5\.4/);
   assert.match(app, /It covers answers, code, ideas and apps on Claude, GPT, Gemini, Z\.ai, DeepSeek and Meta\./);
   assert.doesNotMatch(app, /— Claude, GPT and Gemini for answers, code, ideas and apps/);
 });
@@ -249,7 +249,7 @@ test('the clip-not-ready refusal gets its own budget-card title', async () => {
 test('tester client guards: a per-call refusal moves down the chain, Auto demotes the tightest models, a name ends with its session', async () => {
   const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /const callCap = err\.code === 'tester_budget' && err\.scope === 'call';\s*if \(isTesterCode\(err\.code\) && !callCap\) throw err;/);
-  assert.match(app, /const TESTER_DEMOTE = new Set\(\['anthropic:claude-opus-5-5', 'anthropic:claude-fable-5-2', 'openai:gpt-6\.2-astra'\]\)/);
+  assert.match(app, /const TESTER_DEMOTE = new Set\(\['anthropic:claude-opus-5-5', 'anthropic:claude-fable-5-2', 'openai:gpt-6\.3-astra'\]\)/);
   assert.match(app, /const chain = \[opts\.model, \.\.\.roleModels\(opts\.role\)/);
   assert.match(app, /if \(prev && !S\.settings\.passcode && S\.settings\.name\) \{ S\.settings\.name = '';/);
   assert.match(app, /LS\.set\('outReason', reason\)/);
