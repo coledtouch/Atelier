@@ -120,7 +120,7 @@ function runRig(over = {}) {
   const toasts = [], retryPrev = new WeakMap();
   const vars = {
     $: () => ({}), MODES: { video: { label: 'Video' }, build: { label: 'Build' }, ask: { label: 'Ask' } }, running: new Set(), entryRuns: new Map(), runDone: new Map(), liveThreads: new Map(), liveRuns: new Map(),
-    Sync: { holdRunLock: () => () => {}, kick() {} }, DB: { put: async () => {} }, sentText: () => 'now', retryPrev, libThumbs: new Map([['lib:e1:0', 'thumb'], ['lib:other:0', 'keep']]),
+    Sync: { holdRunLock: () => () => {}, kick() {} }, DB: { put: async () => {} }, sentText: () => 'now', retryPrev, landing: new WeakSet(), libThumbs: new Map([['lib:e1:0', 'thumb'], ['lib:other:0', 'keep']]),
     toast: (m, o) => toasts.push([m, Boolean(o?.error)]), errorKind: () => 'other', isTesterCode: () => false, console: { error() {} }, S: { thread: { id: 't', entries: [] }, tester: null }, ...over,
   };
   const run = new Function('scope', `with (scope) { return (${fnSource('run')}); }`)(scope(vars));

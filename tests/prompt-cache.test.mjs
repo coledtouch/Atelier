@@ -277,6 +277,7 @@ test('run() stamps an Ask / Code turn with its send time before it runs, and a r
     Date: FakeDate, $: () => ({}), MODES: { ask: { label: 'Ask' }, code: { label: 'Code' }, ideas: { label: 'Ideas' } }, running: new Set(), entryRuns: new Map(), runDone: new Map(),
     liveThreads: new Map(), liveRuns: new Map(), Sync: { holdRunLock: () => () => {}, kick() {} }, DB: { put: async () => {} }, sentText,
     runChat: async (e) => { seen.push(e.sent); e.text = 'ok'; }, runIdeas: async (e) => { seen.push(e.sent); },
+    landing: new WeakSet(), // v148: entries a finished run lands on (landOn)
     retryPrev: new WeakMap(), // v114: the result a Run again replaces, kept until the new run ends
   };
   const t = { id: 'th', entries: [] };
