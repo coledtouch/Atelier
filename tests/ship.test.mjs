@@ -563,3 +563,21 @@ test('CI runs the checks on Linux and Windows (CRLF), with no secrets and no dep
   assert.ok(yml.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}"));
   assert.doesNotMatch(yml, /cancel-in-progress: true/);
 });
+
+test('deploy.yml (v149): master only, never pull requests, the checked ship with --yes --no-push, skipped when the version is already live', async () => {
+  const yml = (await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8')).replace(/\r\n/g, '\n'); // CRLF on a Windows checkout
+  assert.match(yml, /\non:\n  push:\n    branches: \[master\]\n/);
+  assert.doesNotMatch(yml, /pull_request/, 'unmerged code never runs it, so it never sees the token');
+  assert.match(yml, /\n  workflow_dispatch:\n/, 'a redeploy by hand from the Actions tab');
+  for (const p of ["'public/**'", "'src/**'", "'extension/**'", "'wrangler.jsonc'", "'scripts/ship.mjs'"]) assert.ok(yml.includes(p), `deploys on ${p}`);
+  assert.match(yml, /\n {10}node scripts\/ship\.mjs --yes --no-push\n/, 'the same checked ship, never a bare wrangler deploy');
+  assert.doesNotMatch(yml, /wrangler deploy\n|npx wrangler/, 'no unchecked deploy path');
+  assert.match(yml, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/);
+  assert.equal((yml.match(/secrets\./g) || []).length, 1, 'the token is its only secret');
+  assert.match(yml, /\npermissions:\n  contents: read\n/);
+  assert.match(yml, /\nconcurrency:\n  group: deploy\n  cancel-in-progress: false\n/, 'one at a time, never cut off mid-deploy');
+  assert.match(yml, /node-version: 24/);
+  assert.match(yml, /fetch-depth: 0/, 'ship checks the live commit is in HEAD’s history');
+  assert.match(yml, /if \[ "\$\{here\}" -le "\$\{live\}" \]; then echo "skip=true"/);
+  assert.match(yml, /if: steps\.live\.outputs\.skip != 'true'/);
+});

@@ -32,9 +32,9 @@ const CATALOG = [...new Set([...Object.values(vars.PREMIUM_MODELS), ...Object.va
 // The documented maxima (provider docs, read 2026-10-08), and the models with none documented.
 const VERIFIED = {
   'anthropic:claude-opus-5-5': 128000, 'anthropic:claude-sonnet-5-5': 128000, 'anthropic:claude-fable-5-2': 128000, 'anthropic:claude-haiku-5-5': 128000,
-  'openai:gpt-6-luna': 128000,
+  'openai:gpt-6.3-astra': 128000, 'openai:gpt-6-luna': 128000,
   'gemini:gemini-3.8-flash': 65536, 'gemini:gemini-3.1-pro-preview': 65536, 'gemini:gemini-3.5-flash-lite': 65536,
-  'zai:glm-5.3': 131072, 'zai:glm-5.3-flash': 131072, 'zai:glm-4.7-flash': 128000,
+  'zai:glm-5.4': 131072, 'zai:glm-5.3-flash': 131072, 'zai:glm-4.7-flash': 128000,
   'deepseek:deepseek-flash': 393216, 'deepseek:deepseek-v4-pro': 393216,
   // NVIDIA's own limits for the models it hosts (its schema); DeepSeek V4.1 Flash: the documented default, since the
   // schema's 1,048,576 is the whole context window
@@ -43,7 +43,7 @@ const VERIFIED = {
   'nvidia/nemotron-3.5-lightning-30b-a3b': 32768, 'openai/gpt-oss-20b': 4096,
 };
 // v146: GPT-6.2 Astra and Sol, Gemini 4 Argon and Hydrogen and Muse Ember 1.0 until their maximums are read from the docs.
-const UNVERIFIED = ['openai:gpt-6.2-astra', 'openai:gpt-6.2-sol', 'gemini:gemini-4-argon', 'gemini:gemini-4-hydrogen', 'meta:muse-ember-1.0', 'meta:muse-spark-1.3', 'xai:grok-4.7', 'xai:grok-build-0.1', 'xai:grok-4.3', 'z-ai/glm-5.3', 'z-ai/glm-5.3-flash', 'nvidia/nemotron-nano-3-30b-a3b'];
+const UNVERIFIED = ['openai:gpt-6.2-sol', 'gemini:gemini-4-argon', 'gemini:gemini-4-hydrogen', 'meta:muse-ember-1.1', 'meta:muse-spark-1.3', 'xai:grok-4.7', 'xai:grok-build-0.1', 'xai:grok-4.3', 'z-ai/glm-5.3', 'z-ai/glm-5.3-flash', 'nvidia/nemotron-nano-3-30b-a3b'];
 const USER_ROLES = ['ask', 'smart', 'reason', 'code', 'web', 'vision', 'watch', 'ideas', 'write', 'build', 'agent'];
 
 test('every chat model in the catalogs has a decided budget: its documented maximum, or none documented (the caller’s figure)', () => {
@@ -124,7 +124,7 @@ test('each provider’s request carries the new maximum in its own field, and th
     ['xai:grok-4.7', /^POST https:\/\/api\.x\.ai\/v1\/chat\/completions$/, 'max_completion_tokens', 6000, (b) => assert.equal('max_tokens' in b, false)], // none documented: the caller's
     ['gemini:gemini-3.1-pro-preview', /^POST https:\/\/generativelanguage\.googleapis\.com\/v1beta\/openai\/chat\/completions$/, 'max_tokens', 65536],
     ['gemini:gemini-3.8-flash', /openai\/chat\/completions$/, 'max_tokens', 65536],
-    ['zai:glm-5.3', /^POST https:\/\/api\.z\.ai\/api\/paas\/v4\/chat\/completions$/, 'max_tokens', 131072, (b) => assert.deepEqual(b.thinking, { type: 'enabled' })],
+    ['zai:glm-5.4', /^POST https:\/\/api\.z\.ai\/api\/paas\/v4\/chat\/completions$/, 'max_tokens', 131072, (b) => assert.deepEqual(b.thinking, { type: 'enabled' })],
     ['zai:glm-5.3-flash', /api\.z\.ai/, 'max_tokens', 131072],
     ['deepseek:deepseek-v4-pro', /^POST https:\/\/api\.deepseek\.com\/chat\/completions$/, 'max_tokens', 393216, (b) => assert.deepEqual(b.thinking, { type: 'enabled' })],
     ['deepseek:deepseek-flash', /api\.deepseek\.com/, 'max_tokens', 393216],

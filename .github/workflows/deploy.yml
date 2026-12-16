@@ -1,0 +1,63 @@
+# Deploys master to https://atelier.ciprari.ai, so a merged change goes live with no laptop involved (v149).
+# It runs the same checked ship command the owner runs by hand (scripts/ship.mjs): the tree, version and live-record
+# checks, then a clean worktree with npm ci, npm run check and every test, then wrangler deploy and a live check. Any
+# failed check stops it before anything is uploaded.
+#
+# When: every push to master that changes what the site serves, and by hand from the Actions tab (Run workflow).
+# Pull requests never run it, so the Cloudflare token is never handed to unmerged code. A push whose VERSION is already
+# live (a docs or tests change) skips the deploy instead of failing ship's "newer than live" check.
+# Needs one repository secret, CLOUDFLARE_API_TOKEN (README, "Automatic deploys").
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'public/**'
+      - 'src/**'
+      - 'extension/**'
+      - 'wrangler.jsonc'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/ship.mjs'
+      - 'scripts/deploy-guard.mjs'
+      - 'scripts/pack-extension.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, never cancelled half way: a newer push waits for the running one, then ships the newest.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ship to atelier.ciprari.ai
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Is this version already live?
+        id: live
+        shell: bash
+        run: |
+          here=$(grep -oP "^const VERSION = 'atelier-v\K[0-9]+" public/sw.js)
+          live=$(curl -fsS "https://atelier.ciprari.ai/sw.js?deploy=${GITHUB_RUN_ID}" | grep -oP "^const VERSION = 'atelier-v\K[0-9]+" || echo 0)
+          echo "here v${here}, live v${live}"
+          if [ "${here}" -le "${live}" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "::notice::v${live} is already live; nothing to deploy"; fi
+      - name: Ship
+        if: steps.live.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error title=No Cloudflare token::Add the CLOUDFLARE_API_TOKEN repository secret (README, Automatic deploys)"; exit 1; fi
+          node scripts/ship.mjs --yes --no-push

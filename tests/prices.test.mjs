@@ -286,8 +286,9 @@ test('worst case >= actual for the same inputs, for every paid tester chat model
       }
     }
   }
-  assert.equal(checked, 21 * 5 * 3); // 21 paid tester chat models (Haiku 5.5 added in v80; Fable 5.2, GPT-6.2 Astra and Sol,
-  // Gemini 4 Argon and Hydrogen and Muse Ember 1.0 in v146) x 5 input sizes x 3 output caps
+  assert.equal(checked, 24 * 5 * 3); // 24 paid tester chat models (Haiku 5.5 added in v80; Fable 5.2, GPT-6.2 Astra and Sol,
+  // Gemini 4 Argon and Hydrogen and Muse Ember 1.0 in v146; GPT-6.3 Astra, GLM-5.4 and Muse Ember 1.1 in v149) x 5 input
+  // sizes x 3 output caps
 
   // Same check with web searches (Sonnet 5.5): the turn re-reads the prompt and results after each search.
   const S = 2, P = 3_000, O = 2_000;

@@ -8,55 +8,55 @@
 // double as a fallback chain if a model is retired (404/410). Any other ID can be typed in Settings.
 // Every relative import carries ?v=<sw.js VERSION number> (a cached old module never meets a new app.js): bump them all
 // with `node scripts/bump-version.mjs <n>`, and keep each import on one line.
-import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=148';
-import * as Sync from './sync.js?v=148';
-import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=148';
-import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=148';
-import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=148';
-import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, lookToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=148';
-import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=148';
-import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=148';
-import { initLookup } from './lookup.js?v=148';
-import { createRemix } from './remix-app.js?v=148';
-import { sendMode, looksLikeQuestion } from './remix.js?v=148';
-import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=148';
-import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=148';
-import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=148';
-import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=148';
-import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=148';
-import * as ClaudeImport from './claude-import.js?v=148';
-import { createFeedback } from './feedback.js?v=148';
-import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=148';
-import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=148';
-import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=148';
-import { renderAppErrors, loadAppErrors } from './app-errors.js?v=148';
-import { HUMANIZER } from './humanizer.js?v=148';
-import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=148';
-import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=148';
-import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=148';
-import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=148';
+import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=149';
+import * as Sync from './sync.js?v=149';
+import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=149';
+import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=149';
+import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=149';
+import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, lookToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=149';
+import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=149';
+import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=149';
+import { initLookup } from './lookup.js?v=149';
+import { createRemix } from './remix-app.js?v=149';
+import { sendMode, looksLikeQuestion } from './remix.js?v=149';
+import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=149';
+import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=149';
+import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=149';
+import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=149';
+import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=149';
+import * as ClaudeImport from './claude-import.js?v=149';
+import { createFeedback } from './feedback.js?v=149';
+import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=149';
+import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=149';
+import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=149';
+import { renderAppErrors, loadAppErrors } from './app-errors.js?v=149';
+import { HUMANIZER } from './humanizer.js?v=149';
+import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=149';
+import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=149';
+import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=149';
+import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=149';
 
 const PREMIUM_MODELS = {
   // Everyday answers: fast + cheap. Hard prompts escalate to `smart` automatically.
   ask: [
     ['gemini:gemini-4-hydrogen', 'Gemini 4 Hydrogen'], ['gemini:gemini-3.8-flash', 'Gemini 3.8 Flash'], ['zai:glm-5.3-flash', 'GLM 5.3 Flash (Z.ai)'], ['deepseek:deepseek-flash', 'DeepSeek Flash'], ['openai:gpt-6-luna', 'GPT-6 Luna'], ['meta:muse-spark-1.3', 'Muse Spark 1.3 (Meta)'], ['anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5'],
-    ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.2-astra', 'GPT-6.2 Astra'], ['gemini:gemini-4-argon', 'Gemini 4 Argon'], ['zai:glm-5.3', 'GLM 5.3 (Z.ai)'], ['deepseek:deepseek-v4-pro', 'DeepSeek V4 Pro'],
+    ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.3-astra', 'GPT-6.3 Astra'], ['gemini:gemini-4-argon', 'Gemini 4 Argon'], ['zai:glm-5.4', 'GLM 5.4 (Z.ai)'], ['deepseek:deepseek-v4-pro', 'DeepSeek V4 Pro'],
     ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
   ],
   // Hard Ask prompts: fast AND accurate first; Opus stays for Deep think / Code / Build.
   smart: [
-    ['anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.2-astra', 'GPT-6.2 Astra'],
+    ['anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.3-astra', 'GPT-6.3 Astra'],
     ['gemini:gemini-4-argon', 'Gemini 4 Argon'], ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
   ],
   // Time-sensitive questions: Claude with live web search.
   web: [['anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5 + web'], ['anthropic:claude-opus-5-5', 'Claude Opus 5.5 + web']],
   reason: [
-    ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.2-astra', 'GPT-6.2 Astra'], ['gemini:gemini-4-argon', 'Gemini 4 Argon'],
+    ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.3-astra', 'GPT-6.3 Astra'], ['gemini:gemini-4-argon', 'Gemini 4 Argon'],
     ['deepseek:deepseek-v4-pro', 'DeepSeek V4 Pro'], ['anthropic:claude-fable-5-2', 'Claude Fable 5.2'], ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
   ],
   code: [
-    ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['zai:glm-5.3', 'GLM 5.3 (Z.ai)'], ['deepseek:deepseek-v4-pro', 'DeepSeek V4 Pro'], ['openai:gpt-6.2-sol', 'GPT-6.2 Sol'], ['gemini:gemini-4-argon', 'Gemini 4 Argon'],
-    ['anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['openai:gpt-6.2-astra', 'GPT-6.2 Astra'], ['xai:grok-build-0.1', 'Grok Build 0.1 (xAI)'], ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
+    ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['zai:glm-5.4', 'GLM 5.4 (Z.ai)'], ['deepseek:deepseek-v4-pro', 'DeepSeek V4 Pro'], ['openai:gpt-6.2-sol', 'GPT-6.2 Sol'], ['gemini:gemini-4-argon', 'Gemini 4 Argon'],
+    ['anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['openai:gpt-6.3-astra', 'GPT-6.3 Astra'], ['xai:grok-build-0.1', 'Grok Build 0.1 (xAI)'], ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
   ],
   // Ghostwriting in your voice.
   write: [
@@ -65,22 +65,22 @@ const PREMIUM_MODELS = {
   ],
   vision: [
     ['gemini:gemini-3.8-flash', 'Gemini 3.8 Flash'], ['gemini:gemini-4-hydrogen', 'Gemini 4 Hydrogen'], ['zai:glm-5.3-flash', 'GLM 5.3 Flash (Z.ai)'], ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['gemini:gemini-4-argon', 'Gemini 4 Argon'],
-    ['openai:gpt-6.2-astra', 'GPT-6.2 Astra'], ['meta:muse-spark-1.3', 'Muse Spark 1.3 (Meta)'], ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
+    ['openai:gpt-6.3-astra', 'GPT-6.3 Astra'], ['meta:muse-spark-1.3', 'Muse Spark 1.3 (Meta)'], ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
   ],
   // Attached videos: Gemini watches the real clip (with sound); the rest get sampled frames.
   watch: [
-    ['gemini:gemini-3.8-flash', 'Gemini 3.8 Flash'], ['gemini:gemini-3.1-pro-preview', 'Gemini 3.1 Pro'], ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.2-astra', 'GPT-6.2 Astra'],
+    ['gemini:gemini-3.8-flash', 'Gemini 3.8 Flash'], ['gemini:gemini-3.1-pro-preview', 'Gemini 3.1 Pro'], ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['openai:gpt-6.3-astra', 'GPT-6.3 Astra'],
   ],
   // Accounts agent: tool use across Gmail / Slack / GitHub / Stripe / Cloudflare / Railway.
   agent: [
     ['anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['anthropic:claude-opus-5-5', 'Claude Opus 5.5'], ['gemini:gemini-4-hydrogen', 'Gemini 4 Hydrogen'], ['gemini:gemini-3.8-flash', 'Gemini 3.8 Flash'],
-    ['zai:glm-5.3', 'GLM 5.3 (Z.ai)'], ['deepseek:deepseek-flash', 'DeepSeek Flash'], ['meta:muse-spark-1.3', 'Muse Spark 1.3 (Meta)'], ['meta:muse-ember-1.0', 'Muse Ember 1.0 (Meta)'], ['openai:gpt-6-luna', 'GPT-6 Luna'],
+    ['zai:glm-5.4', 'GLM 5.4 (Z.ai)'], ['deepseek:deepseek-flash', 'DeepSeek Flash'], ['meta:muse-spark-1.3', 'Muse Spark 1.3 (Meta)'], ['meta:muse-ember-1.1', 'Muse Ember 1.1 (Meta)'], ['openai:gpt-6-luna', 'GPT-6 Luna'],
     // Grok: function calling only (shapeChatBody never sends xAI's web or X search), so web search stays Claude's alone.
     ['xai:grok-4.7', 'Grok 4.7 (xAI)'],
   ],
   // Helper calls (prompt polish, titles, memory): cheap and quick.
   // Claude Haiku 5.5 first whenever the Anthropic key is there (adaptive thinking at effort low, no sampling params).
-  fast: [['anthropic:claude-haiku-5-5', 'Claude Haiku 5.5'], ['gemini:gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite'], ['zai:glm-4.7-flash', 'GLM 4.7 Flash (Z.ai, free)'], ['deepseek:deepseek-flash', 'DeepSeek Flash'], ['meta:muse-ember-1.0', 'Muse Ember 1.0 (Meta)'], ['openai:gpt-6-luna', 'GPT-6 Luna'], ['xai:grok-4.3', 'Grok 4.3 (xAI)']],
+  fast: [['anthropic:claude-haiku-5-5', 'Claude Haiku 5.5'], ['gemini:gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite'], ['zai:glm-4.7-flash', 'GLM 4.7 Flash (Z.ai, free)'], ['deepseek:deepseek-flash', 'DeepSeek Flash'], ['meta:muse-ember-1.1', 'Muse Ember 1.1 (Meta)'], ['openai:gpt-6-luna', 'GPT-6 Luna'], ['xai:grok-4.3', 'Grok 4.3 (xAI)']],
 };
 const NVIDIA_MODELS = {
   ask: [
@@ -349,7 +349,7 @@ function providerReady(provider) {
 const modelReady = (id) => (S.tester ? Boolean(server[providerOf(id)]) && testerAllow.has(id) : providerReady(providerOf(id)));
 // Least room under the $0.25 tester per-call cap (their worst case adds a dearer fallback or output rate): a tester's
 // Auto tries them last, so long Code/Build/Deep-think requests start on a model that fits. A pinned one is still used.
-const TESTER_DEMOTE = new Set(['anthropic:claude-opus-5-5', 'anthropic:claude-fable-5-2', 'openai:gpt-6.2-astra']);
+const TESTER_DEMOTE = new Set(['anthropic:claude-opus-5-5', 'anthropic:claude-fable-5-2', 'openai:gpt-6.3-astra']);
 function roleModels(role) {
   const list = CHAT_MODELS[ROLE_LIST[role] || role] || [];
   return S.tester ? [...list.filter(([id]) => !TESTER_DEMOTE.has(id)), ...list.filter(([id]) => TESTER_DEMOTE.has(id))] : list;
@@ -1187,7 +1187,7 @@ function storageError(err) { console.error(err); toast('Couldn’t save your wor
 // This build (scripts/bump-version.mjs moves it with every ?v=). Every API call names it (x-atelier-build): the Worker
 // refuses a build below its floor on the routes that act on your accounts or synced data (src/worker.js
 // MIN_CLIENT_BUILD → 426 app_outdated, appOutdated below). Feedback reports it too.
-const APP_BUILD = '148';
+const APP_BUILD = '149';
 const SW_CHECK_MS = 3_600_000; // how often a long-open tab looks for a new version (when it comes back into view)
 function apiHeaders(extra = {}) {
   const h = { 'content-type': 'application/json', 'x-atelier-build': APP_BUILD, ...extra };
@@ -1466,16 +1466,16 @@ async function streamChatOnce(opts) {
 // 2026-10-08. Claude, OpenAI, Gemini, Meta and NVIDIA count thinking inside it (xAI doesn't), so a high-effort answer
 // gets its whole room for thinking plus the answer. Billing is for the tokens used: this is only the ceiling.
 // Not listed, so the caller's own figure goes as today: a model whose maximum was not read from its docs (OpenAI's
-// GPT-6.2 Astra and Sol, Google's Gemini 4 Argon and Hydrogen, Meta's Muse Ember 1.0, v146), and a model with no
+// GPT-6.2 Sol, Google's Gemini 4 Argon and Hydrogen, Meta's Muse Ember 1.1, v146 and v149), and a model with no
 // documented maximum (Meta's Muse Spark 1.3, the
 // xAI Grok models, NVIDIA's GLM 5.3 / GLM 5.3 Flash and Nemotron Nano 3) — a max_tokens above a model's real limit gets
 // the request refused, so none is guessed. NVIDIA's DeepSeek V4.1 Flash allows its whole 1,048,576-token context, which
 // no prompt fits beside, so it gets NVIDIA's documented default and recommendation (262,144).
 const MAX_OUTPUT = {
   'anthropic:claude-opus-5-5': 128000, 'anthropic:claude-sonnet-5-5': 128000, 'anthropic:claude-fable-5-2': 128000, 'anthropic:claude-haiku-5-5': 128000,
-  'openai:gpt-6-luna': 128000,
+  'openai:gpt-6.3-astra': 128000, 'openai:gpt-6-luna': 128000,
   'gemini:gemini-3.8-flash': 65536, 'gemini:gemini-3.1-pro-preview': 65536, 'gemini:gemini-3.5-flash-lite': 65536,
-  'zai:glm-5.3': 131072, 'zai:glm-5.3-flash': 131072, 'zai:glm-4.7-flash': 128000,
+  'zai:glm-5.4': 131072, 'zai:glm-5.3-flash': 131072, 'zai:glm-4.7-flash': 128000,
   'deepseek:deepseek-flash': 393216, 'deepseek:deepseek-v4-pro': 393216,
   'deepseek-ai/deepseek-v4.1-flash': 262144, 'moonshotai/kimi-k3': 65536, 'nvidia/nemotron-3-super-120b-a12b': 32768, 'google/gemma-4-31b-it': 32768,
   'nvidia/nemotron-3-ultra-550b-a55b': 32768, 'poolside/laguna-xs-2.1': 16384, 'meta/llama-3.2-90b-vision-instruct': 8192,

@@ -1,5 +1,5 @@
-# Checks every push and pull request to master. It needs no secrets and never deploys: deploys happen only from the
-# owner's machine, through the checked ship command (README, "Develop / deploy").
+# Checks every push and pull request to master. It needs no secrets and never deploys: deploying is deploy.yml's job,
+# on master only, through the same checked ship command the owner can still run by hand (README, "Automatic deploys").
 name: CI
 
 on:

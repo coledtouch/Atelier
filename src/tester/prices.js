@@ -232,6 +232,14 @@ const TABLE = {
     imageTokens: null, source: SRC.openai,
     note: 'Vision patch rule for 6.2 not read yet, so per-image tokens count as unpublished.',
   },
+  // v149 (pricing page and model page, read 2026-12-16): $8/$40 up to 272K, like 6.2. Above 272K the two pages
+  // disagree on output ($80 on the pricing page, $60 on the model page): the higher is taken. Cache writes $10 / $20.
+  'openai:gpt-6.3-astra': {
+    kind: 'chat', provider: 'openai', input: 16, output: 80, cacheWrite: 20, cacheRead: 0.8,
+    base: { upTo: OPENAI_LONG, input: 8, output: 40, cacheWrite: 10, cacheRead: 0.4 },
+    imageTokens: null, source: SRC.openai,
+    note: 'Vision patch rule for 6.3 not read yet, so per-image tokens count as unpublished. Long-context output at the higher of two published rates.',
+  },
   'openai:gpt-6.2-sol': {
     kind: 'chat', provider: 'openai', input: 4, output: 15, cacheWrite: 5, cacheRead: 0.2,
     base: { upTo: OPENAI_LONG, input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
@@ -267,6 +275,8 @@ const TABLE = {
   },
 
   // ── Z.ai. No cache-write charge; cached-input storage "limited-time free". GLM-5.x always thinks (billed as output).
+  // v149: GLM-5.4 (pricing page, read 2026-12-16): the same rates as GLM-5.3. Image input not read yet.
+  'zai:glm-5.4': { kind: 'chat', provider: 'zai', input: 1.4, output: 4.4, cacheWrite: 1.4, cacheRead: 0.26, imageTokens: null, source: SRC.zai, note: 'Thinking always on (reasoning_effort low, high or max).' },
   'zai:glm-5.3': { kind: 'chat', provider: 'zai', input: 1.4, output: 4.4, cacheWrite: 1.4, cacheRead: 0.26, imageTokens: 0, source: SRC.zai, note: 'Text-only.' },
   'zai:glm-5.3-flash': { kind: 'chat', provider: 'zai', input: 0.15, output: 0.5, cacheWrite: 0.15, cacheRead: 0.03, imageTokens: null, source: SRC.zai, note: 'Multimodal, but per-image tokens are unpublished.' },
   'zai:glm-4.7-flash': { kind: 'chat', provider: 'zai', free: true, input: 0, output: 0, cacheWrite: 0, cacheRead: 0, imageTokens: 0, source: SRC.zai, note: 'Listed as Free (rate-limited).' },
@@ -277,6 +287,11 @@ const TABLE = {
 
   // ── Meta (Standard tier; never the -contributor ids, which train on prompts).
   // v146: Muse Ember 1.0 (pricing-rate-limits, read 2026-12-01). Over 200K input the whole request takes the higher rates.
+  // v149: Muse Ember 1.1 (pricing page, model page and launch post, read 2026-12-16): one rate at any length.
+  'meta:muse-ember-1.1': {
+    kind: 'chat', provider: 'meta', input: 0.07, output: 0.35, cacheWrite: 0.07, cacheRead: 0.002,
+    imageTokens: null, source: SRC.meta, note: 'No long-context rate. Image input rules not read yet.',
+  },
   'meta:muse-ember-1.0': {
     kind: 'chat', provider: 'meta', input: 0.3, output: 1.5, cacheWrite: 0.3, cacheRead: 0.012,
     base: { upTo: 200_000, input: 0.1, output: 0.5, cacheWrite: 0.1, cacheRead: 0.004 },
