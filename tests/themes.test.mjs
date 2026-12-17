@@ -119,3 +119,19 @@ test('app.js: Save records an owner’s new look in the profile; a pull and anot
   assert.match(adopt, /const theme = themeOf\(look\.theme\), accent = accentOf\(look\.accent\);/, 'names from the profile are checked before use');
   assert.match(adopt, /if \(!\$\('#settings'\)\.open\) applyTheme\(\);/, 'a theme being tried in Settings is left alone');
 });
+
+// ── v152: each studio theme's own look (public/studio.css) ──
+const STUDIO_CSS = read('public/studio.css');
+const looks = STUDIO_CSS.slice(STUDIO_CSS.indexOf('/* ── Theme looks (v152)'));
+
+test('theme looks: every studio theme is restyled, and only by light, shape and backdrop, never its text tokens', () => {
+  assert.ok(looks.length > 200, 'studio.css has the theme looks block');
+  for (const t of STUDIO) assert.match(looks, new RegExp(`\\[data-theme='${t}'\\]`), `${t} has a look`);
+  assert.doesNotMatch(looks, /--(ink|ink-2|ink-3|bg|bg-2|bg-3|on-accent|c-[a-z]+)\s*:/, 'no text or surface token is redefined (their contrast is tested above)');
+  assert.doesNotMatch(looks, /data-theme='(dark|light)'/, 'Darkroom and Paper keep their look');
+  // the terminal themes mark a prompt like a shell; Neon lights the headline from the accent (the primary color)
+  assert.match(looks, /:root:is\(\[data-theme='mainframe'\], \[data-theme='amber'\]\) \.prompt::before \{ content: '> '; color: var\(--accent\); \}/);
+  assert.match(looks, /:root\[data-theme='neon'\] \.prompt \{[^}]*var\(--accent\)[^}]*background-clip: text;/);
+  // frosted glass falls back to a plain surface for anyone who asks for less transparency
+  assert.match(looks, /@media \(prefers-reduced-transparency: reduce\) \{\n {2}:root\[data-theme='midnight'\] :is\(\.top, \.composer\) \{ -webkit-backdrop-filter: none; backdrop-filter: none; background: var\(--bg-2\); \}/);
+});
