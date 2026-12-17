@@ -1,7 +1,7 @@
-import { validVideo } from './video.js?v=151';
-import { validRemix, recoverRemix } from './remix.js?v=151';
-import { SPOKEN_FROM } from './readaloud.js?v=151';
-import { TAINTS } from './context.js?v=151';
+import { validVideo } from './video.js?v=152';
+import { validRemix, recoverRemix } from './remix.js?v=152';
+import { SPOKEN_FROM } from './readaloud.js?v=152';
+import { TAINTS } from './context.js?v=152';
 
 const KINDS = new Set(['ask', 'code', 'image', 'video', 'ideas', 'build']);
 const record = value => value && typeof value === 'object' && !Array.isArray(value);

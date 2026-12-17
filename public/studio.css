@@ -155,7 +155,8 @@ body:not(.testers-open) .tester-ui, body.testers-open .tester-closed { display: 
 #composer > .options { display: none; }
 #composer.options-open > .options { display: flex; border-top: 1px solid var(--line); padding-top: 10px; }
 #composer.options-open > .options:empty { display: none; }
-.composer-context { padding: 0 16px 9px; }
+.composer-context { padding: 0 16px 9px; }
+
 /* Phones (upright): the options menu is a panel right under its button. Chips wrap, so nothing runs off the edge, and the
    model gets a full line. The context chips step aside while it is open (Context still opens the full list). */
 @media (max-width: 640px) and (orientation: portrait) { /* not a min-height: Android shrinks the page to under 500px tall while the keyboard is up */
@@ -761,4 +762,75 @@ dialog.sync-dialog { width: min(520px, calc(100vw - 24px)); }
    the .top padding-inline rules above (and app.css, which loads first) would otherwise win. */
 @media (display-mode: window-controls-overlay) {
   .top { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px); }
+}
+
+/* ── Theme looks (v152): each studio theme gets its own light, edges and surfaces, not only its colours. Text and
+   surface tokens stay as app.css has them (tests/themes.test.mjs checks their contrast); everything here is glow,
+   shape and backdrop on top of them, and it follows the primary color through --accent. ── */
+
+/* Mainframe and Amber: a terminal. Square edges, a phosphor glow on the words, a dark CRT vignette, a "> " prompt. */
+:root:is([data-theme='mainframe'], [data-theme='amber']) { --r-lg: 6px; --r-md: 4px; --r-sm: 3px; }
+:root:is([data-theme='mainframe'], [data-theme='amber']) body {
+  background: radial-gradient(130% 95% at 50% 42%, transparent 58%, rgba(0, 0, 0, 0.6) 100%), var(--bg);
+}
+:root:is([data-theme='mainframe'], [data-theme='amber']) :is(.prose, .prompt, .greeting, .tile, .toast) {
+  text-shadow: 0 0 7px color-mix(in srgb, var(--ink) 32%, transparent);
+}
+:root:is([data-theme='mainframe'], [data-theme='amber']) .prompt::before { content: '> '; color: var(--accent); }
+:root:is([data-theme='mainframe'], [data-theme='amber']) :is(.composer, .tile, .codeblock, .toast, .theme-card > span) { border-radius: 4px; }
+:root:is([data-theme='mainframe'], [data-theme='amber']) :is(.send, .chip, .btn-primary, .icon-btn) { border-radius: 3px; }
+:root:is([data-theme='mainframe'], [data-theme='amber']) .composer {
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 0 22px -10px var(--accent), inset 0 0 18px -12px var(--accent);
+}
+:root:is([data-theme='mainframe'], [data-theme='amber']) :is(.send, .btn-primary) { box-shadow: 0 0 14px -2px color-mix(in srgb, var(--accent) 70%, transparent); }
+:root:is([data-theme='mainframe'], [data-theme='amber']) .toast { border: 1px solid var(--accent); box-shadow: 0 0 20px -6px var(--accent); }
+:root:is([data-theme='mainframe'], [data-theme='amber']) .caret { border-radius: 0; box-shadow: 0 0 8px var(--accent); }
+
+/* Neon: a synthwave night. A violet haze, a faint grid on the floor, glowing edges and headlines lit from the accent. */
+:root[data-theme='neon'] body {
+  background:
+    radial-gradient(90% 45% at 50% -8%, color-mix(in srgb, var(--p-ask) 16%, transparent), transparent 70%),
+    radial-gradient(70% 40% at 50% 108%, color-mix(in srgb, var(--p-video) 18%, transparent), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(190, 175, 255, 0.07) 0 1px, transparent 1px 34px) 0 100% / 100% 38% no-repeat,
+    repeating-linear-gradient(90deg, rgba(190, 175, 255, 0.06) 0 1px, transparent 1px 34px) 0 100% / 100% 38% no-repeat,
+    var(--bg);
+}
+:root[data-theme='neon'] .prompt {
+  background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--accent) 70%, var(--ink)));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+:root[data-theme='neon'] .composer {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-video) 18%, transparent), 0 0 34px -10px var(--accent), 0 0 60px -24px var(--p-video);
+}
+:root[data-theme='neon'] :is(.send, .btn-primary) { box-shadow: 0 0 18px -2px var(--accent), 0 0 34px -10px var(--p-video); }
+:root[data-theme='neon'] :is(.chip.on, .theme-card input:checked + span) { box-shadow: 0 0 14px -4px var(--accent), inset 0 0 0 1px var(--accent); }
+:root[data-theme='neon'] :is(.codeblock, .tile) { border-color: color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: 0 0 26px -16px var(--accent); }
+:root[data-theme='neon'] .toast { border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 0 24px -6px var(--accent); }
+:root[data-theme='neon'] .top { border-bottom-color: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 1px 18px -10px var(--accent); }
+
+/* Midnight: calm and cool. An aurora at the top of the sky, and frosted glass for the bar and the composer. */
+:root[data-theme='midnight'] body {
+  background:
+    radial-gradient(90% 55% at 10% 6%, color-mix(in srgb, var(--p-ask) 22%, transparent), transparent 64%),
+    radial-gradient(80% 50% at 94% 14%, color-mix(in srgb, var(--p-build) 20%, transparent), transparent 64%),
+    linear-gradient(to bottom, transparent 60%, rgba(0, 5, 15, 0.45)),
+    var(--bg);
+}
+:root[data-theme='midnight'] .top {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+}
+:root[data-theme='midnight'] .composer {
+  background: color-mix(in srgb, var(--bg-2) 78%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(190, 215, 245, 0.16); box-shadow: 0 14px 44px -16px rgba(0, 0, 0, 0.7);
+}
+:root[data-theme='midnight'] :is(.send, .btn-primary) { box-shadow: 0 6px 22px -8px var(--accent); }
+:root[data-theme='midnight'] :is(.codeblock, .tile) { box-shadow: 0 10px 30px -20px rgba(0, 0, 0, 0.8); }
+:root[data-theme='midnight'] .toast { border: 1px solid rgba(190, 215, 245, 0.18); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme='midnight'] :is(.top, .composer) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-2); }
 }

@@ -63,3 +63,7 @@ test('wiring: only a whole answer, in the thread on screen, while the stage was 
 test('v151: sending on a touch screen drops the keyboard (the box loses focus); a desktop keeps typing', () => {
   assert.match(APP, /\n {2}setComposerOpen\(false\); \/\/ sending:[^\n]*\n {2}if \(COARSE\.matches && document\.activeElement === input\) input\.blur\(\);/);
 });
+
+test('v152: an Atelier Assist send (hold to talk) never starts reading its answer by itself; Talk and the mic still can', () => {
+  assert.match(APP, /\n {2}if \(said && extra\.via !== 'assist'\) armSpoken\(e\.id\);/);
+});
