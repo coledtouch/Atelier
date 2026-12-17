@@ -59,3 +59,7 @@ test('wiring: only a whole answer, in the thread on screen, while the stage was 
   assert.match(APP, /\n {4}if \(!e\.pending && landing\.delete\(e\) && li && stickToBottom\) landOn\(li\);\n {4}else if \(stickToBottom\) scrollDown\(\);\n/,
     'the final paint lands; a reader who scrolled away (stickToBottom false) is left where they are');
 });
+
+test('v151: sending on a touch screen drops the keyboard (the box loses focus); a desktop keeps typing', () => {
+  assert.match(APP, /\n {2}setComposerOpen\(false\); \/\/ sending:[^\n]*\n {2}if \(COARSE\.matches && document\.activeElement === input\) input\.blur\(\);/);
+});
