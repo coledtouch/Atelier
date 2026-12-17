@@ -8,33 +8,33 @@
 // double as a fallback chain if a model is retired (404/410). Any other ID can be typed in Settings.
 // Every relative import carries ?v=<sw.js VERSION number> (a cached old module never meets a new app.js): bump them all
 // with `node scripts/bump-version.mjs <n>`, and keep each import on one line.
-import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=149';
-import * as Sync from './sync.js?v=149';
-import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=149';
-import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=149';
-import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=149';
-import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, lookToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=149';
-import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=149';
-import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=149';
-import { initLookup } from './lookup.js?v=149';
-import { createRemix } from './remix-app.js?v=149';
-import { sendMode, looksLikeQuestion } from './remix.js?v=149';
-import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=149';
-import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=149';
-import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=149';
-import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=149';
-import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=149';
-import * as ClaudeImport from './claude-import.js?v=149';
-import { createFeedback } from './feedback.js?v=149';
-import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=149';
-import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=149';
-import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=149';
-import { renderAppErrors, loadAppErrors } from './app-errors.js?v=149';
-import { HUMANIZER } from './humanizer.js?v=149';
-import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=149';
-import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=149';
-import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=149';
-import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=149';
+import { prepareImport, recoverThread, openOldDb, storeTx, commitNow } from './data-safety.js?v=150';
+import * as Sync from './sync.js?v=150';
+import { RUNWAY_VIDEO_MODELS, RUNWAY_SECONDS, POWERED_BY as RUNWAY_POWERED, PORTAL_URL as RUNWAY_PORTAL, isRunwayId, buildRequest as runwayRequest, cropStill as runwayCropStill, runwayVideo, runwayHint, runwayAccount, connectionRow as runwayConnection, quoteNote as runwayQuote, creditsNote as runwayCredits, optionNote as runwayOptNote, optionQuote as runwayOptQuote, ratioBox, veoSeconds, runwayMenuSeconds, runwaySecondsFor, RUNWAY_MODELS as RUNWAY_SPECS } from './runway.js?v=150';
+import { normalizeMe, allowedIds, isTesterCode, parseAllowanceHeader, leftOf, headroom, money, nextReset, parseResetsAt, resetIn, veoCost, veoShape, veoChoices, VEO_PER_SECOND, testerClipReason, profileOut, profileIn, toMs, isSub, configBody, VEO_CAP, MAX_IMAGES, PROFILE_MAX } from './tester.js?v=150';
+import { normalizeVideoMime, isVideoFile, cleanName, clipEligible, clipReason, fileValid, planFor, framesPlan, frameCapFor, videoParts, noteFor, fmtDur, storedVideo, readVideo, startClip, deleteClip, LOCAL_MAX_BYTES } from './video.js?v=150';
+import { stripThink, buildHistory, videoSource, pickContext, followUpRoute, photoFollowUp, readsImages, mediaTurn, ABOUT_MEDIA, ASKS_WEB, CTX_IMAGES, threadTaint, ownTaint, entryTaint, taintGates, taintNote, browseUnasked, readUnasked, leavesWithData, agentThread, approvesAll, standingOn, approvalsToSeed, lookToSeed, readsPage, pageOrigin, worseTaint, withSent, sentText, runStart, memoryAnchor, factsFor, heldForRun, TESTER_HISTORY, mergeProfile, factsInUse, FACTS_IN_PROMPT } from './context.js?v=150';
+import { readUsage, addUsage, cacheLabel, usageTitle, cacheKey } from './usage.js?v=150';
+import { readLaunch, planLaunch, applyLaunch, takePendingLaunch, peekPendingLaunch, sweepShare, syncLaunchRole, roleOf, quickPrefs, ensureLaunchKey, rotateLaunchKey, forgetLaunchKey, keyState, shortcutLink, takeDraft, draftKeeper, createHold, whenVisible, detectPlatform, isStandalone, micPermission, joinDraft, NOTES, HOLD_MS, SHARE_CACHE, SHARE_LIMITS, sendingNote, assistLink, MODE_LABELS } from './launch.js?v=150';
+import { initLookup } from './lookup.js?v=150';
+import { createRemix } from './remix-app.js?v=150';
+import { sendMode, looksLikeQuestion } from './remix.js?v=150';
+import { createReader, voiceChoices, voiceFor, normalizeReadAloud, SPEEDS, AI_CAPTION, autoReadText, spokenFrom, dropSpoken, SPOKEN_FROM } from './readaloud.js?v=150';
+import { createDictation, startFromGesture, insertText, micHelp, clock as micClock } from './dictate.js?v=150';
+import { viewportState, kbDebugFlag, createKbDebug, FRAME_HANDOFF_MS } from './viewport.js?v=150';
+import { planRefine, versions as buildVersions, composerTarget, restoreBase, hasApp as buildHasApp } from './builds.js?v=150';
+import { createAppStore, createBridge, idbBackend, appKey, taintedFrom, workspaceDb, fmtBytes } from './appdata.js?v=150';
+import * as ClaudeImport from './claude-import.js?v=150';
+import { createFeedback } from './feedback.js?v=150';
+import { OMNI_ID, OMNI_SECONDS, OMNI_TESTER_SECONDS, migrateVideoId, omniRequest, omniVideo } from './omni.js?v=150';
+import { XAI_VIDEO_MODELS, XAI_SECONDS, XAI_IMAGE_MODEL, xaiSeconds, xaiQuote, xaiOptNote, xaiVideoRequest, xaiVideo, xaiImageRequest, xaiImage as xaiImageCall } from './xai.js?v=150';
+import { usd as spendUsd, resetDay, breakdownRows, loadSpend } from './spend.js?v=150';
+import { renderAppErrors, loadAppErrors } from './app-errors.js?v=150';
+import { HUMANIZER } from './humanizer.js?v=150';
+import { LINKEDIN_TOOL_SPECS, LI_READS, liOp, liWayOut, TODAY_PROMPT, TODAY_PLAYBOOK, todayFrom, rowSteps, todayHtml, hasDash } from './linkedin.js?v=150';
+import { docKind, readFile, pdfPageText, clipText, fitFiles, leftOut, KIND_LABEL, MAX_FILES, FILE_MAX_BYTES, FILE_CHARS } from './files.js?v=150';
+import { groupsFor, PREVIOUS_SET_IDS, carryForward, SPACE_BATCH, cleanSpaces, mergeSpaces, spaceOf, spaceByHand, labelOf, spaceRequest, parseSpaces, bySpace, suggestKind } from './thread-spaces.js?v=150';
+import { kindOf, cleanFlow, flowHint, flowOpts, globalOptsWrite, dayKey, dayTimeline, dayList, daySlice, stepDay, tabFlows, earlierCut, flowsOn, handPlan, firstShots, rolledDay, keepsFlow, turnIds, moveTurn as movedTurn, moveTargets, moveDest } from './days.js?v=150';
 
 const PREMIUM_MODELS = {
   // Everyday answers: fast + cheap. Hard prompts escalate to `smart` automatically.
@@ -1187,7 +1187,7 @@ function storageError(err) { console.error(err); toast('Couldn’t save your wor
 // This build (scripts/bump-version.mjs moves it with every ?v=). Every API call names it (x-atelier-build): the Worker
 // refuses a build below its floor on the routes that act on your accounts or synced data (src/worker.js
 // MIN_CLIENT_BUILD → 426 app_outdated, appOutdated below). Feedback reports it too.
-const APP_BUILD = '149';
+const APP_BUILD = '150';
 const SW_CHECK_MS = 3_600_000; // how often a long-open tab looks for a new version (when it comes back into view)
 function apiHeaders(extra = {}) {
   const h = { 'content-type': 'application/json', 'x-atelier-build': APP_BUILD, ...extra };
@@ -2727,21 +2727,28 @@ const landing = new WeakSet(); // entries whose run just ended in this tab, land
 function landOn(li) {
   const gap = li.getBoundingClientRect().top - ($('.top').getBoundingClientRect().bottom + 12);
   if (gap >= 0) return scrollDown(); // its start is already on screen
-  stickToBottom = false;
+  // v150: parked until the reader touches the stage or sends again. While the glide up is still near the bottom, the
+  // scroll listener used to read it as "following" again, and the next resize (the keyboard, the composer, an image)
+  // pulled the stage straight back down to the end.
+  parked = true; stickToBottom = false;
   stage.scrollTo({ top: stage.scrollTop + gap, behavior: REDUCED_MOTION.matches ? 'auto' : 'smooth' });
 }
 
 // auto-scroll that respects the user scrolling up
 const stage = $('#stage');
 let stickToBottom = true;
+let parked = false; // a finished answer was landed on (landOn): nothing scrolls the stage until the reader does
 stage.addEventListener('scroll', () => {
+  if (parked) return;
   stickToBottom = stage.scrollHeight - stage.scrollTop - stage.clientHeight < 140;
 }, { passive: true });
+// the reader's own hand on the stage ends the park; their next scroll decides whether it follows again
+for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) stage.addEventListener(type, () => { parked = false; }, { passive: true });
 // touching or wheeling the conversation is reading it: fold the composer (small screens; a no-op elsewhere). Not on
 // 'scroll': the keyboard opening and every streamed line scroll the stage too.
 stage.addEventListener('pointerdown', () => setComposerOpen(false), { passive: true });
 stage.addEventListener('wheel', () => setComposerOpen(false), { passive: true });
-function scrollDown(force, instant) { if (force) stickToBottom = true; if (stickToBottom) stage.scrollTo({ top: stage.scrollHeight, behavior: force && !instant && !REDUCED_MOTION.matches ? 'smooth' : 'auto' }); }
+function scrollDown(force, instant) { if (force) { stickToBottom = true; parked = false; } if (stickToBottom) stage.scrollTo({ top: stage.scrollHeight, behavior: force && !instant && !REDUCED_MOTION.matches ? 'smooth' : 'auto' }); }
 // keyboard / rotation resizes the stage: keep the newest entry in view
 new ResizeObserver(() => { if (stickToBottom && S.thread?.entries.length) scrollDown(); }).observe(stage);
 // images and videos grow the page after they load — re-pin if we were at the bottom
@@ -6824,6 +6831,7 @@ function openSettings() {
   f.temperature.value = s.temperature; $('#tempVal').textContent = s.temperature;
   $$('input[name=theme]', f).forEach((r) => (r.checked = r.value === themeOf(s.theme)));
   $$('input[name=accent]', f).forEach((r) => (r.checked = r.value === accentOf(s.accent)));
+  $('#buildLabel').textContent = `Atelier v${APP_BUILD}`; // the build this device is running (v150)
   showAccentName();
   $$('input[name=lookup]', f).forEach((r) => (r.checked = r.value === lookupMode()));
   renderReadAloud();
